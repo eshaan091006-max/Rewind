@@ -3,7 +3,7 @@
 .results-head .actions { margin-top: 0; display: flex; gap: 10px; }
 .stats { display: flex; gap: 18px; color: var(--muted); margin: 0; font-size: 15px; }
 .note { color: var(--amber); }
-.small { font-size: 13px; margin: 8px 0 0; }
+.results .small { font-size: 13px; margin: 8px 0 0; }
 .points { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 8px 0 16px; }
 .point { display: flex; flex-direction: column; gap: 4px; padding: 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 11px; }
 .point strong { font-size: 26px; color: var(--ink); }
@@ -15,10 +15,10 @@
 .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
 .grid-2 .card { margin-top: 20px; }
 .grid-2 h2, .results h2 { font-size: 22px; margin-top: 4px; }
-table { width: 100%; border-collapse: collapse; font-size: 15px; }
-th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
-th { color: var(--faint); font-weight: 600; font-size: 13px; }
-td:nth-child(n + 2), th:nth-child(n + 2) { text-align: right; font-family: var(--mono); }
+.results table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.results th, .results td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+.results th { color: var(--faint); font-weight: 600; font-size: 13px; }
+.results td:nth-child(n + 2), .results th:nth-child(n + 2) { text-align: right; font-family: var(--mono); }
 .bars { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 8px; }
 .bars li { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(60px, 1fr) 48px; gap: 10px; align-items: center; font-size: 14px; }
 .bar { height: 8px; background: var(--raised); border-radius: 4px; overflow: hidden; }

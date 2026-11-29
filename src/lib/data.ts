@@ -1,6 +1,6 @@
 /** Everything the site stores or reads, all in Supabase. Visitors can only add rows; reading
  * needs a signed-in account listed in the `admins` table (enforced by row-level security). */
-import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { config } from '../config'
 import { SURVEY_VERSION, type Answers } from './survey'
 
@@ -10,18 +10,25 @@ export interface StoredResponse {
   answers: Answers
 }
 
-let client: SupabaseClient | null = null
+let client: Promise<SupabaseClient> | null = null
 
-function db(): SupabaseClient | null {
-  if (!config.supabaseUrl || !config.supabaseAnonKey) return null
-  client ??= createClient(config.supabaseUrl, config.supabaseAnonKey)
-  return client
+/** The Supabase library is loaded on first use, so pages that never store anything don't download it. */
+async function db(): Promise<SupabaseClient | null> {
+  const { supabaseUrl, supabaseAnonKey } = config
+  if (!supabaseUrl || !supabaseAnonKey) return null
+  client ??= import('@supabase/supabase-js').then(m => m.createClient(supabaseUrl, supabaseAnonKey))
+  try {
+    return await client
+  } catch (e) {
+    client = null // a failed chunk load (offline) can be retried
+    throw e
+  }
 }
 
 async function insertRow(table: string, row: Record<string, unknown>): Promise<Result> {
-  const c = db()
-  if (!c) return { ok: false, error: 'not_configured' }
   try {
+    const c = await db()
+    if (!c) return { ok: false, error: 'not_configured' }
     const { error } = await c.from(table).insert(row)
     if (!error) return { ok: true }
     return { ok: false, error: error.code === '23505' ? 'duplicate' : 'offline' }
@@ -40,9 +47,9 @@ export function joinWaitlist(email: string, consent: true): Promise<Result> {
 
 /** Email the owner a one-time sign-in link back to the results page. */
 export async function sendSignInLink(email: string): Promise<Result> {
-  const c = db()
-  if (!c) return { ok: false, error: 'not_configured' }
   try {
+    const c = await db()
+    if (!c) return { ok: false, error: 'not_configured' }
     const { error } = await c.auth.signInWithOtp({
       email: email.trim(),
       options: { emailRedirectTo: `${window.location.origin}/results`, shouldCreateUser: true },
@@ -54,7 +61,7 @@ export async function sendSignInLink(email: string): Promise<Result> {
 }
 
 export async function getSession(): Promise<{ email: string; userId: string } | null> {
-  const c = db()
+  const c = await db()
   if (!c) return null
   const { data } = await c.auth.getSession()
   const user = data.session?.user
@@ -62,11 +69,11 @@ export async function getSession(): Promise<{ email: string; userId: string } | 
 }
 
 export async function signOut(): Promise<void> {
-  await db()?.auth.signOut()
+  await (await db())?.auth.signOut()
 }
 
 export async function isAdmin(): Promise<boolean> {
-  const c = db()
+  const c = await db()
   const session = await getSession()
   if (!c || !session) return false
   const { data } = await c.from('admins').select('user_id').eq('user_id', session.userId).maybeSingle()
@@ -74,14 +81,14 @@ export async function isAdmin(): Promise<boolean> {
 }
 
 export async function fetchResponses(): Promise<StoredResponse[]> {
-  const c = db()
+  const c = await db()
   if (!c) return []
   const { data } = await c.from('market_responses').select('created_at, answers').order('created_at')
   return (data ?? []) as StoredResponse[]
 }
 
 export async function waitlistCount(): Promise<number> {
-  const c = db()
+  const c = await db()
   if (!c) return 0
   const { count } = await c.from('waitlist').select('id', { count: 'exact', head: true })
   return count ?? 0
