@@ -18,23 +18,31 @@ const renderSurvey = () =>
 
 const next = (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole('button', { name: 'Next' }))
 const group = (name: RegExp) => screen.getByRole('group', { name })
+type User = ReturnType<typeof userEvent.setup>
 
-async function fillToPrice(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByLabelText('Student'))
-  await user.click(screen.getByLabelText('Windows'))
-  await user.clear(screen.getByLabelText(/hours a day/i))
-  await user.type(screen.getByLabelText(/hours a day/i), '6')
-  await next(user)
-  await user.click(screen.getByLabelText('About once a week'))
-  await user.click(screen.getByLabelText('Screenshots'))
-  await user.click(within(group(/how much does it cost you/i)).getByLabelText('3'))
-  await next(user)
-  await user.click(screen.getByLabelText('Only if I can pause it and choose what it skips'))
-  await user.click(screen.getByLabelText('Nothing leaves my laptop'))
+async function pick(user: User, label: string) {
+  await user.click(screen.getByLabelText(label))
   await next(user)
 }
 
-async function fillPrices(user: ReturnType<typeof userEvent.setup>, values: string[]) {
+async function score(user: User, question: RegExp, value: string) {
+  await user.click(within(group(question)).getByLabelText(value))
+  await next(user)
+}
+
+async function fillToPrice(user: User) {
+  await pick(user, 'Student')
+  await pick(user, 'Windows')
+  await user.type(screen.getByLabelText(/hours a day/i), '6')
+  await next(user)
+  await pick(user, 'About once a week')
+  await pick(user, 'Screenshots')
+  await score(user, /how much does it cost you/i, '3')
+  await pick(user, 'Only if I can pause it and choose what it skips')
+  await pick(user, 'Nothing leaves my laptop')
+}
+
+async function fillPrices(user: User, values: string[]) {
   const labels = [/so cheap/i, /a bargain/i, /getting expensive/i, /too expensive/i]
   for (const [i, label] of labels.entries()) {
     await user.clear(screen.getByLabelText(label))
@@ -42,14 +50,14 @@ async function fillPrices(user: ReturnType<typeof userEvent.setup>, values: stri
   }
 }
 
-async function fillToEnd(user: ReturnType<typeof userEvent.setup>) {
+async function fillToEnd(user: User) {
   await fillToPrice(user)
   await fillPrices(user, ['99', '299', '699', '1499'])
   await next(user)
-  await user.click(screen.getByLabelText('Pay yearly'))
-  await user.click(within(group(/if it were free/i)).getByLabelText('4'))
-  await user.click(within(group(/your bargain price/i)).getByLabelText('3'))
-  await user.click(screen.getByLabelText('Works offline'))
+  await pick(user, 'Pay yearly')
+  await score(user, /if it were free/i, '4')
+  await score(user, /your bargain price/i, '3')
+  await pick(user, 'Works offline')
 }
 
 beforeEach(() => {
@@ -59,12 +67,12 @@ beforeEach(() => {
 })
 
 describe('Survey', () => {
-  it('stays on step 1 and explains what is missing', async () => {
+  it('stays on the first question and explains what is missing', async () => {
     const user = userEvent.setup()
     renderSurvey()
     await next(user)
-    expect(screen.getAllByText('Pick the option closest to you.').length).toBeGreaterThan(0)
-    expect(screen.getByText('Step 1 of 5')).toBeInTheDocument()
+    expect(screen.getByText('Pick the option closest to you.')).toBeInTheDocument()
+    expect(screen.getByText(/Question 1 of 14/)).toBeInTheDocument()
   })
 
   it('blocks the price step when amounts are out of order', async () => {
@@ -74,7 +82,7 @@ describe('Survey', () => {
     await fillPrices(user, ['299', '99', '699', '1499'])
     await next(user)
     expect(screen.getByText(/too cheap ≤ bargain ≤ expensive ≤ too expensive/)).toBeInTheDocument()
-    expect(screen.getByText('Step 4 of 5')).toBeInTheDocument()
+    expect(screen.getByText(/Question 9 of 14/)).toBeInTheDocument()
   })
 
   it('rejects amounts that are not rupees', async () => {
@@ -111,6 +119,7 @@ describe('Survey', () => {
     await user.click(screen.getByRole('button', { name: 'Send answers' }))
     expect(await screen.findByText("Couldn't send your answers. Check your connection and try again.")).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Send answers' })).toBeEnabled()
+    await user.click(screen.getByRole('button', { name: 'Back' }))
     expect(screen.getByLabelText('Works offline')).toBeChecked()
   })
 
@@ -182,13 +191,42 @@ describe('Survey accessibility', () => {
     expect(screen.getByLabelText(/a bargain/i)).toHaveAccessibleDescription(/at least the one before it/)
   })
 
-  it('moves focus to the new step after Next', async () => {
+  it('moves focus to the new question after Next', async () => {
     const user = userEvent.setup()
     renderSurvey()
-    await user.click(screen.getByLabelText('Student'))
-    await user.click(screen.getByLabelText('Windows'))
-    await user.type(screen.getByLabelText(/hours a day/i), '6')
-    await next(user)
-    expect(screen.getByText('Step 2 of 5')).toHaveFocus()
+    await pick(user, 'Student')
+    expect(screen.getByRole('heading', { name: 'Which laptop do you use most?' })).toHaveFocus()
+  })
+})
+
+describe('Survey keyboard', () => {
+  it('picks an answer with its number key and moves on with Enter', async () => {
+    const user = userEvent.setup()
+    renderSurvey()
+    await user.keyboard('2')
+    expect(screen.getByLabelText('Developer or IT')).toBeChecked()
+    await user.keyboard('{Enter}')
+    expect(screen.getByText(/Question 2 of 14/)).toBeInTheDocument()
+  })
+
+  it('toggles checkboxes with number keys', async () => {
+    const user = userEvent.setup()
+    renderSurvey()
+    await pick(user, 'Student')
+    await pick(user, 'Windows')
+    await user.type(screen.getByLabelText(/hours a day/i), '6{Enter}')
+    await pick(user, 'About once a week')
+    await user.keyboard('1')
+    await user.keyboard('3')
+    expect(screen.getAllByRole('checkbox').filter(c => (c as HTMLInputElement).checked)).toHaveLength(2)
+  })
+
+  it('goes back to the first unanswered question if something is missing at the end', async () => {
+    const user = userEvent.setup()
+    localStorage.setItem('rewind-market-draft-v2', JSON.stringify({ index: 13, answers: { role: 'student' } }))
+    renderSurvey()
+    await user.click(screen.getByRole('button', { name: 'Send answers' }))
+    expect(screen.getByText(/Question 2 of 14/)).toBeInTheDocument()
+    expect(submitResponse).not.toHaveBeenCalled()
   })
 })

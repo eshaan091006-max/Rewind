@@ -1,7 +1,12 @@
+import type { PointerEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { Count } from '../components/Count'
 import { DownloadButton } from '../components/DownloadButton'
 import { Reels } from '../components/Reels'
+import { ScrollDeck } from '../components/ScrollDeck'
+import { TapeNoise } from '../components/TapeNoise'
 import { config } from '../config'
+import { reducedMotion, useReveal } from '../lib/motion'
 import './landing.css'
 
 const STEPS = [
@@ -37,14 +42,30 @@ const FAQ = [
   ['How do I uninstall it?', 'Windows Settings → Apps → Installed apps → Rewind → Uninstall. You choose whether to keep or delete your saved history.'],
 ]
 
+const TICKER = ['Nothing leaves your laptop', 'Search by meaning', 'Secrets blacked out before saving', 'Works offline', 'No account', 'Rewind anything']
+
+/** Tilt the hero screenshot toward the pointer. */
+function tilt(e: PointerEvent<HTMLElement>) {
+  if (e.pointerType !== 'mouse' || reducedMotion()) return
+  const r = e.currentTarget.getBoundingClientRect()
+  e.currentTarget.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 10}deg`)
+  e.currentTarget.style.setProperty('--rx', `${((e.clientY - r.top) / r.height - 0.5) * -8}deg`)
+}
+function untilt(e: PointerEvent<HTMLElement>) {
+  e.currentTarget.style.setProperty('--ry', '0deg')
+  e.currentTarget.style.setProperty('--rx', '0deg')
+}
+
 export function Landing() {
+  const root = useReveal<HTMLDivElement>()
   const price = config.proPrice ? `₹${Number(config.proPrice).toLocaleString('en-IN')} / year` : null
   return (
-    <div className="landing">
+    <div className="landing" ref={root}>
       <section className="hero">
+        <TapeNoise />
         <div className="hero-copy">
           <p className="rec mono"><span className="rec-dot" aria-hidden="true" /> REC <Reels size={34} /></p>
-          <h1>Find anything you've seen on your screen.</h1>
+          <h1 className="glitch" data-text="Find anything you've seen on your screen.">Find anything you've seen on your screen.</h1>
           <p className="lede">
             Rewind is a private, on-device screen memory for everyday Windows laptops. Describe what you saw,
             and rewind straight to it. Nothing ever leaves your laptop.
@@ -55,7 +76,7 @@ export function Landing() {
           </div>
           <p className="faint small">Free beta · Windows 10 and 11 · no account, no cloud</p>
         </div>
-        <figure className="hero-shot">
+        <figure className="hero-shot" onPointerMove={tilt} onPointerLeave={untilt}>
           <div className="screen">
             <img src="/screens/search.webp" width={1440} height={900}
               alt="Rewind finding a Stack Overflow page about a Python KeyError, and the traceback itself, after a search for 'that python crash'" />
@@ -65,8 +86,14 @@ export function Landing() {
         </figure>
       </section>
 
+      <div className="ticker" aria-hidden="true">
+        <div className="ticker-row mono">
+          {[...TICKER, ...TICKER].map((t, i) => <span key={i}>● {t}</span>)}
+        </div>
+      </div>
+
       <section id="how-it-works" className="band">
-        <div className="wrap">
+        <div className="wrap reveal">
           <h2>Four steps, all on your laptop</h2>
           <ol className="steps">
             {STEPS.map(s => (
@@ -81,7 +108,7 @@ export function Landing() {
       </section>
 
       <section className="band privacy">
-        <div className="wrap privacy-grid">
+        <div className="wrap privacy-grid reveal">
           <div>
             <h2>Private by design, not by promise</h2>
             <p className="lede">The privacy guard runs before anything touches the disk. What it can't read, it hides.</p>
@@ -101,7 +128,7 @@ export function Landing() {
       </section>
 
       <section className="band">
-        <div className="wrap">
+        <div className="wrap reveal">
           <h2>Built for the way you remember</h2>
           <div className="features">
             {FEATURES.map(([t, b]) => (
@@ -115,7 +142,7 @@ export function Landing() {
       </section>
 
       <section className="band">
-        <div className="wrap">
+        <div className="wrap reveal">
           <h2>How it compares</h2>
           <div className="scroll">
             <table className="compare">
@@ -136,7 +163,7 @@ export function Landing() {
       </section>
 
       <section className="band" aria-labelledby="pricing-title">
-        <div className="wrap">
+        <div className="wrap reveal">
           <h2 id="pricing-title">Pricing</h2>
           <div className="plans">
             <div className="plan">
@@ -169,7 +196,7 @@ export function Landing() {
       </section>
 
       <section id="how-we-tested" className="band tested">
-        <div className="wrap">
+        <div className="wrap reveal">
           <h2>How we tested</h2>
           <p className="lede">
             Every number here comes from our evaluation suite, run on made-up screens generated for testing (fonts,
@@ -177,19 +204,19 @@ export function Landing() {
             held-out set the rules were never tuned on.
           </p>
           <div className="stats-grid">
-            <div><strong className="mono">96.3%</strong><span>of 160 planted fake secrets protected with Windows OCR</span></div>
-            <div><strong className="mono">100%</strong><span>protected with Tesseract OCR</span></div>
-            <div><strong className="mono">0.8%</strong><span>harmless look-alikes (order IDs, phone numbers) wrongly hidden</span></div>
-            <div><strong className="mono">93%</strong><span>of test searches found the right moment in the top five</span></div>
-            <div><strong className="mono">55% → 100%</strong><span>paraphrased searches found, keyword-only vs with search by meaning</span></div>
-            <div><strong className="mono">0.3 s · 21 KB</strong><span>of work and disk per stored screen</span></div>
+            <div><strong className="mono"><Count text="96.3%" /></strong><span>of 160 planted fake secrets protected with Windows OCR</span></div>
+            <div><strong className="mono"><Count text="100%" /></strong><span>protected with Tesseract OCR</span></div>
+            <div><strong className="mono"><Count text="0.8%" /></strong><span>harmless look-alikes (order IDs, phone numbers) wrongly hidden</span></div>
+            <div><strong className="mono"><Count text="93%" /></strong><span>of test searches found the right moment in the top five</span></div>
+            <div><strong className="mono"><Count text="55% → 100%" /></strong><span>paraphrased searches found, keyword-only vs with search by meaning</span></div>
+            <div><strong className="mono"><Count text="0.3 s · 21 KB" /></strong><span>of work and disk per stored screen</span></div>
           </div>
           <p className="faint small">Real screens are messier than generated ones, so real-world results will be somewhat lower.</p>
         </div>
       </section>
 
       <section className="band">
-        <div className="wrap narrow-wrap">
+        <div className="wrap narrow-wrap reveal">
           <h2>Questions</h2>
           <div className="faq">
             {FAQ.map(([q, a]) => (
@@ -203,7 +230,7 @@ export function Landing() {
       </section>
 
       <section className="band final">
-        <div className="wrap final-inner">
+        <div className="wrap final-inner reveal">
           <Reels size={44} speed={3} />
           <h2>Stop losing what you've already seen.</h2>
           <div className="cta">
@@ -212,6 +239,7 @@ export function Landing() {
           </div>
         </div>
       </section>
+      <ScrollDeck />
     </div>
   )
 }
