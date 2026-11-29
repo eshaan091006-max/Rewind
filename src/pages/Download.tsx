@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import { DownloadButton } from '../components/DownloadButton'
 import { Reels } from '../components/Reels'
-import './landing.css'
 
 export function Download() {
   return (
@@ -47,7 +46,7 @@ export function Download() {
         saved history too.
       </p>
 
-      <p className="muted">Questions or problems? See the <Link to="/#how-we-tested">testing notes</Link> or the <Link to="/privacy">privacy policy</Link>.</p>
+      <p className="muted">Questions or problems? See the <Link to="/security#how-we-tested">testing notes</Link> or the <Link to="/privacy">privacy policy</Link>.</p>
     </section>
   )
 }

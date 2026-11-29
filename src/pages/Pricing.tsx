@@ -1,0 +1,67 @@
+import { Link } from 'react-router-dom'
+import { DownloadButton } from '../components/DownloadButton'
+import { PageHero } from '../components/PageHero'
+import { config } from '../config'
+import { FAQ } from '../content'
+import { useReveal } from '../lib/motion'
+import { NextChapter } from './HowItWorks'
+
+export function Pricing() {
+  const root = useReveal<HTMLDivElement>()
+  const price = config.proPrice ? `₹${Number(config.proPrice).toLocaleString('en-IN')} / year` : null
+  return (
+    <div className="landing" ref={root}>
+      <PageHero chapter="SIDE B2 · PRICING" tc="00:04:00:00" title="Pricing">
+        Free during the beta. Pro is planned, and its price is being set by people who answer our survey.
+      </PageHero>
+
+      <section className="band" aria-label="Pricing plans">
+        <div className="wrap reveal">
+          <div className="plans">
+            <div className="plan">
+              <h2 className="plan-name">Free</h2>
+              <p className="price mono">₹0</p>
+              <p className="muted">Everything Rewind does today, during the beta.</p>
+              <ul>
+                <li>Search by words, meaning and time</li>
+                <li>Privacy guard and encrypted storage</li>
+                <li>Timeline, Settings, start at sign-in</li>
+                <li>Windows OCR, or Tesseract if installed</li>
+              </ul>
+              <DownloadButton primary={false} />
+            </div>
+            <div className="plan pro">
+              <h2 className="plan-name">Pro <span className="tag">planned</span></h2>
+              <p className={`price mono ${price ? '' : 'pending'}`}>{price ?? 'Price set by our survey'}</p>
+              <p className="muted">Not on sale yet. Join the waitlist and we'll email you once, when it's ready.</p>
+              <ul>
+                <li>Tesseract bundled in the installer <span className="tag">planned</span></li>
+                <li>Unlimited history <span className="tag">planned</span></li>
+                <li>All monitors captured <span className="tag">planned</span></li>
+                <li>Encrypted history backup <span className="tag">planned</span></li>
+              </ul>
+              <Link className="btn primary" to="/survey#waitlist">Join the waitlist</Link>
+            </div>
+          </div>
+          <p className="faint small">Help set the price: <Link to="/survey">take the 3-minute survey</Link>.</p>
+        </div>
+      </section>
+
+      <section className="band">
+        <div className="wrap narrow-wrap reveal">
+          <h2>Questions</h2>
+          <div className="faq">
+            {FAQ.map(([q, a]) => (
+              <details key={q}>
+                <summary>{q}</summary>
+                <p className="muted">{a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <NextChapter to="/download" label="Next: Download" />
+    </div>
+  )
+}

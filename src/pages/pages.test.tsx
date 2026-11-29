@@ -1,0 +1,124 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import type { ReactElement } from 'react'
+import { MemoryRouter } from 'react-router-dom'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+const config = vi.hoisted(() => ({ downloadUrl: 'https://github.com/x/rewind/releases/download/v0.1.0/Rewind-Setup-0.1.0.exe', supabaseUrl: null, supabaseAnonKey: null, proPrice: null as string | null }))
+vi.mock('../config', () => ({ config }))
+
+import { AppRoutes } from '../App'
+import { Compare } from './Compare'
+import { Home } from './Home'
+import { HowItWorks } from './HowItWorks'
+import { Pricing } from './Pricing'
+import { Security } from './Security'
+
+const show = (page: ReactElement) => render(<MemoryRouter>{page}</MemoryRouter>)
+
+beforeEach(() => {
+  config.proPrice = null
+})
+
+describe('Home', () => {
+  it('leads with the promise and links to every chapter', () => {
+    show(<Home />)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent("Find anything you've seen on your screen.")
+    for (const [name, href] of [[/how it works/i, '/how-it-works'], [/security/i, '/security'], [/compare/i, '/compare'], [/pricing/i, '/pricing']] as const) {
+      expect(screen.getAllByRole('link', { name }).some(a => a.getAttribute('href') === href)).toBe(true)
+    }
+  })
+
+  it('links its privacy promise to how it was tested', () => {
+    show(<Home />)
+    expect(screen.getAllByRole('link', { name: /how we tested/i }).some(a => a.getAttribute('href') === '/security#how-we-tested')).toBe(true)
+  })
+})
+
+describe('Security', () => {
+  it('states every measured result inside the "How we tested" section', () => {
+    show(<Security />)
+    const tested = document.getElementById('how-we-tested')!
+    for (const n of ['96.3%', '100%', '0.8%', '93%', '55%', '21 KB']) expect(tested.textContent).toContain(n)
+    expect(tested.textContent).toMatch(/generated|made-up/i)
+  })
+})
+
+describe('How it works', () => {
+  it('walks through the four steps', () => {
+    show(<HowItWorks />)
+    for (const s of ['Capture', 'Read', 'Hide secrets', 'Search']) expect(screen.getByRole('heading', { name: s })).toBeInTheDocument()
+  })
+
+  it('makes no idle-cost claim the evaluation did not measure', () => {
+    show(<HowItWorks />)
+    expect(screen.queryByText(/nothing at all while|draws nothing/i)).toBeNull()
+  })
+})
+
+describe('Compare', () => {
+  it('compares Rewind with Recall, browser history and screenshots', () => {
+    show(<Compare />)
+    const table = screen.getByRole('table')
+    for (const h of ['Microsoft Recall', 'Browser history', 'Screenshots', 'Rewind']) expect(within(table).getByRole('columnheader', { name: h })).toBeInTheDocument()
+  })
+})
+
+describe('Pricing', () => {
+  it('sends Pro to the waitlist, never to a checkout', () => {
+    show(<Pricing />)
+    const pricing = screen.getByRole('region', { name: /pricing/i })
+    expect(within(pricing).getByRole('link', { name: 'Join the waitlist' })).toHaveAttribute('href', '/survey#waitlist')
+    expect(screen.queryByRole('button', { name: /buy|checkout|pay now/i })).toBeNull()
+    expect(screen.queryByRole('link', { name: /buy|checkout|pay now/i })).toBeNull()
+    expect(screen.queryByLabelText(/card/i)).toBeNull()
+  })
+
+  it('shows the survey-set price only when one is configured', () => {
+    show(<Pricing />)
+    expect(screen.getByText('Price set by our survey')).toBeInTheDocument()
+  })
+
+  it('shows the configured Pro price per year', () => {
+    config.proPrice = '449'
+    show(<Pricing />)
+    expect(screen.getByText(/₹449/)).toBeInTheDocument()
+  })
+
+  it('marks every Pro feature as planned', () => {
+    show(<Pricing />)
+    const pricing = screen.getByRole('region', { name: /pricing/i })
+    for (const f of ['Tesseract bundled in the installer', 'Unlimited history', 'All monitors captured', 'Encrypted history backup']) {
+      expect(within(pricing).getByText(f).closest('li')?.textContent).toMatch(/planned/i)
+    }
+  })
+
+  it('answers the common questions', () => {
+    show(<Pricing />)
+    expect(screen.getByText('Does Rewind upload anything?')).toBeInTheDocument()
+  })
+})
+
+describe('Navigation', () => {
+  const at = (path: string) => render(<MemoryRouter initialEntries={[path]}><AppRoutes /></MemoryRouter>)
+
+  it('links every page from the main menu', () => {
+    at('/')
+    const nav = screen.getByRole('navigation', { name: 'Main' })
+    for (const name of ['How it works', 'Security', 'Compare', 'Pricing', 'Download', 'Survey']) {
+      expect(within(nav).getByRole('link', { name })).toBeInTheDocument()
+    }
+  })
+
+  it('opens and closes the menu on small screens, closing it after a page is picked', async () => {
+    const user = userEvent.setup()
+    at('/')
+    const toggle = screen.getByRole('button', { name: 'Menu' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await user.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    await user.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Pricing' }))
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/pricing/i)
+  })
+})

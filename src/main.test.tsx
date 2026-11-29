@@ -12,7 +12,7 @@ function renderAt(path: string) {
 }
 
 describe('routes', () => {
-  it.each(['/', '/download', '/survey', '/privacy', '/terms'])('renders %s inside the layout', path => {
+  it.each(['/', '/how-it-works', '/security', '/compare', '/pricing', '/download', '/survey', '/privacy', '/terms'])('renders %s inside the layout', path => {
     renderAt(path)
     expect(screen.getByRole('navigation')).toBeInTheDocument()
     expect(screen.getByText(/St\. Xavier's College/)).toBeInTheDocument()
