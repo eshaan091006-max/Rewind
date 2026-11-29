@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { DownloadButton } from '../components/DownloadButton'
 import { Reels } from '../components/Reels'
 import { TapeNoise } from '../components/TapeNoise'
+import { config } from '../config'
 import { TICKER } from '../content'
 import { reducedMotion, useReveal } from '../lib/motion'
 
@@ -39,8 +40,17 @@ export function Home() {
             and rewind straight to it. Nothing ever leaves your laptop.
           </p>
           <div className="cta">
-            <DownloadButton />
-            <Link className="btn" to="/how-it-works">How it works</Link>
+            {config.downloadUrl ? (
+              <>
+                <DownloadButton />
+                <Link className="btn" to="/how-it-works">How it works</Link>
+              </>
+            ) : (
+              <>
+                <Link className="btn primary" to="/how-it-works">How it works</Link>
+                <span className="soon-chip mono"><span className="rec-dot" aria-hidden="true" /> Installer coming soon</span>
+              </>
+            )}
           </div>
           <p className="faint small">
             Free beta · Windows 10 and 11 · no account, no cloud · <Link to="/security#how-we-tested">How we tested</Link>

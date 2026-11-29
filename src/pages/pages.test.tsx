@@ -16,7 +16,10 @@ import { Security } from './Security'
 
 const show = (page: ReactElement) => render(<MemoryRouter>{page}</MemoryRouter>)
 
+const INSTALLER = config.downloadUrl
+
 beforeEach(() => {
+  config.downloadUrl = INSTALLER
   config.proPrice = null
   config.surveyUrl = 'https://survey.example'
 })
@@ -33,6 +36,23 @@ describe('Home', () => {
   it('links its privacy promise to how it was tested', () => {
     show(<Home />)
     expect(screen.getAllByRole('link', { name: /how we tested/i }).some(a => a.getAttribute('href') === '/security#how-we-tested')).toBe(true)
+  })
+})
+
+describe('Home call to action', () => {
+  it('leads with the download when an installer is set', () => {
+    show(<Home />)
+    const hero = document.querySelector('.hero') as HTMLElement
+    expect(within(hero).getByRole('link', { name: /download for windows/i })).toBeInTheDocument()
+  })
+
+  it('leads with How it works, not a dead button, when there is no installer yet', () => {
+    config.downloadUrl = null as unknown as string
+    show(<Home />)
+    const hero = document.querySelector('.hero') as HTMLElement
+    expect(within(hero).queryByRole('button', { name: /coming soon/i })).toBeNull()
+    expect(within(hero).getByRole('link', { name: 'How it works' })).toHaveClass('primary')
+    expect(within(hero).getByText(/installer coming soon/i)).toBeInTheDocument()
   })
 })
 
