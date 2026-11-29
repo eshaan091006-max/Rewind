@@ -24,7 +24,7 @@ export function Security() {
         <div className="wrap privacy-grid reveal">
           <dl className="rules">
             <div><dt>Never captured</dt><dd>Private and incognito windows, net banking and PayPal, password managers, <code>.env</code>, SSH key and credentials files, and any app or site you exclude.</dd></div>
-            <div><dt>Blacked out before saving</dt><dd>Card numbers, OTPs, passwords and API keys, plus long text the OCR couldn't read.</dd></div>
+            <div><dt>Blacked out before saving</dt><dd>Card numbers, OTPs, passwords and API keys, plus long text the OCR couldn't read. Gone for good, unless you choose to keep them encrypted so you can reveal them later (off by default).</dd></div>
             <div><dt>Kept, encrypted</dt><dd>Everything else, for 30 days by default, locked with a key held by Windows.</dd></div>
             <div><dt>Never sent anywhere</dt><dd>No account, no cloud, no analytics. Rewind works with the network switched off.</dd></div>
           </dl>
