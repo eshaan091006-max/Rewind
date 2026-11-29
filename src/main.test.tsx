@@ -12,10 +12,18 @@ function renderAt(path: string) {
 }
 
 describe('routes', () => {
-  it.each(['/', '/how-it-works', '/security', '/compare', '/pricing', '/download', '/survey', '/privacy', '/terms'])('renders %s inside the layout', path => {
+  it.each(['/', '/how-it-works', '/security', '/compare', '/pricing', '/download', '/privacy', '/terms'])('renders %s inside the layout', path => {
     renderAt(path)
     expect(screen.getByRole('navigation')).toBeInTheDocument()
     expect(screen.getByText(/St\. Xavier's College/)).toBeInTheDocument()
+  })
+
+  it('no longer hosts the survey or its results', () => {
+    for (const path of ['/survey', '/results']) {
+      const { unmount } = renderAt(path)
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Nothing on the tape here')
+      unmount()
+    }
   })
 
   it('shows a 404 with a link home for unknown paths', () => {

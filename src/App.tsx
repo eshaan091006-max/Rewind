@@ -6,9 +6,7 @@ import { Home } from './pages/Home'
 import { HowItWorks } from './pages/HowItWorks'
 import { Pricing } from './pages/Pricing'
 import { Privacy } from './pages/Privacy'
-import { Results } from './pages/Results'
 import { Security } from './pages/Security'
-import { Survey } from './pages/Survey'
 import { Terms } from './pages/Terms'
 
 function NotFound() {
@@ -30,8 +28,6 @@ export function AppRoutes() {
         <Route path="compare" element={<Compare />} />
         <Route path="pricing" element={<Pricing />} />
         <Route path="download" element={<Download />} />
-        <Route path="survey" element={<Survey />} />
-        <Route path="results" element={<Results />} />
         <Route path="privacy" element={<Privacy />} />
         <Route path="terms" element={<Terms />} />
         <Route path="*" element={<NotFound />} />

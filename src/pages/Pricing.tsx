@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import { DownloadButton } from '../components/DownloadButton'
 import { PageHero } from '../components/PageHero'
 import { config } from '../config'
@@ -40,10 +39,16 @@ export function Pricing() {
                 <li>All monitors captured <span className="tag">planned</span></li>
                 <li>Encrypted history backup <span className="tag">planned</span></li>
               </ul>
-              <Link className="btn primary" to="/survey#waitlist">Join the waitlist</Link>
+              {config.surveyUrl ? (
+                <a className="btn primary" href={`${config.surveyUrl}/#waitlist`}>Join the waitlist</a>
+              ) : (
+                <button type="button" className="btn primary" disabled>Waitlist opening soon</button>
+              )}
             </div>
           </div>
-          <p className="faint small">Help set the price: <Link to="/survey">take the 3-minute survey</Link>.</p>
+          {config.surveyUrl && (
+            <p className="faint small">Help set the price: <a href={config.surveyUrl}>take the 3-minute survey</a>.</p>
+          )}
         </div>
       </section>
 

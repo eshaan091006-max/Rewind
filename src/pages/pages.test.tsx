@@ -4,7 +4,7 @@ import type { ReactElement } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const config = vi.hoisted(() => ({ downloadUrl: 'https://github.com/x/rewind/releases/download/v0.1.0/Rewind-Setup-0.1.0.exe', supabaseUrl: null, supabaseAnonKey: null, proPrice: null as string | null }))
+const config = vi.hoisted(() => ({ downloadUrl: 'https://github.com/x/rewind/releases/download/v0.1.0/Rewind-Setup-0.1.0.exe', supabaseUrl: null, supabaseAnonKey: null, proPrice: null as string | null, surveyUrl: 'https://survey.example' as string | null }))
 vi.mock('../config', () => ({ config }))
 
 import { AppRoutes } from '../App'
@@ -18,6 +18,7 @@ const show = (page: ReactElement) => render(<MemoryRouter>{page}</MemoryRouter>)
 
 beforeEach(() => {
   config.proPrice = null
+  config.surveyUrl = 'https://survey.example'
 })
 
 describe('Home', () => {
@@ -68,7 +69,7 @@ describe('Pricing', () => {
   it('sends Pro to the waitlist, never to a checkout', () => {
     show(<Pricing />)
     const pricing = screen.getByRole('region', { name: /pricing/i })
-    expect(within(pricing).getByRole('link', { name: 'Join the waitlist' })).toHaveAttribute('href', '/survey#waitlist')
+    expect(within(pricing).getByRole('link', { name: 'Join the waitlist' })).toHaveAttribute('href', 'https://survey.example/#waitlist')
     expect(screen.queryByRole('button', { name: /buy|checkout|pay now/i })).toBeNull()
     expect(screen.queryByRole('link', { name: /buy|checkout|pay now/i })).toBeNull()
     expect(screen.queryByLabelText(/card/i)).toBeNull()
@@ -93,6 +94,12 @@ describe('Pricing', () => {
     }
   })
 
+  it('says the waitlist is coming when no survey site is set', () => {
+    config.surveyUrl = null
+    show(<Pricing />)
+    expect(screen.getByRole('button', { name: 'Waitlist opening soon' })).toBeDisabled()
+  })
+
   it('answers the common questions', () => {
     show(<Pricing />)
     expect(screen.getByText('Does Rewind upload anything?')).toBeInTheDocument()
@@ -105,9 +112,10 @@ describe('Navigation', () => {
   it('links every page from the main menu', () => {
     at('/')
     const nav = screen.getByRole('navigation', { name: 'Main' })
-    for (const name of ['How it works', 'Security', 'Compare', 'Pricing', 'Download', 'Survey']) {
+    for (const name of ['How it works', 'Security', 'Compare', 'Pricing', 'Download']) {
       expect(within(nav).getByRole('link', { name })).toBeInTheDocument()
     }
+    expect(within(nav).getByRole('link', { name: /survey/i })).toHaveAttribute('href', 'https://survey.example')
   })
 
   it('opens and closes the menu on small screens, closing it after a page is picked', async () => {

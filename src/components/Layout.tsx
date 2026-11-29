@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import '../pages/landing.css'
+import { config } from '../config'
 import { Mark } from './Mark'
 import { ScrollDeck } from './ScrollDeck'
 
@@ -10,7 +11,6 @@ const PAGES: [string, string][] = [
   ['/compare', 'Compare'],
   ['/pricing', 'Pricing'],
   ['/download', 'Download'],
-  ['/survey', 'Survey'],
 ]
 
 export function Layout() {
@@ -40,6 +40,11 @@ export function Layout() {
               {label}
             </NavLink>
           ))}
+          {config.surveyUrl && (
+            <a href={config.surveyUrl} className="nav-survey" onClick={() => setOpen(false)} style={{ ['--i' as string]: PAGES.length }}>
+              Survey ↗
+            </a>
+          )}
         </nav>
       </header>
       <main>
@@ -53,7 +58,7 @@ export function Layout() {
           <Link to="/privacy">Privacy policy</Link> · <Link to="/terms">Terms</Link>
         </p>
       </footer>
-      {pathname !== '/results' && <ScrollDeck />}
+      <ScrollDeck />
     </div>
   )
 }
