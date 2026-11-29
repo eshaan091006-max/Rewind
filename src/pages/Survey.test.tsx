@@ -160,3 +160,35 @@ describe('Survey', () => {
     spy.mockRestore()
   })
 })
+
+describe('Survey accessibility', () => {
+  it('moves focus to the first unanswered question and ties the error to it', async () => {
+    const user = userEvent.setup()
+    renderSurvey()
+    await next(user)
+    const first = screen.getByLabelText('Student')
+    expect(first).toHaveFocus()
+    expect(first).toHaveAttribute('aria-invalid', 'true')
+    expect(group(/which describes you best/i)).toHaveAccessibleDescription('Pick the option closest to you.')
+  })
+
+  it('ties a price error to the price inputs', async () => {
+    const user = userEvent.setup()
+    renderSurvey()
+    await fillToPrice(user)
+    await fillPrices(user, ['500', '100', '700', '900'])
+    await next(user)
+    expect(screen.getByLabelText(/so cheap/i)).toHaveFocus()
+    expect(screen.getByLabelText(/a bargain/i)).toHaveAccessibleDescription(/at least the one before it/)
+  })
+
+  it('moves focus to the new step after Next', async () => {
+    const user = userEvent.setup()
+    renderSurvey()
+    await user.click(screen.getByLabelText('Student'))
+    await user.click(screen.getByLabelText('Windows'))
+    await user.type(screen.getByLabelText(/hours a day/i), '6')
+    await next(user)
+    expect(screen.getByText('Step 2 of 5')).toHaveFocus()
+  })
+})

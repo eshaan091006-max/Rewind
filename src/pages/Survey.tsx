@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { joinWaitlist, submitResponse } from '../lib/data'
 import {
@@ -51,6 +51,15 @@ export function Survey() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle')
   const sending = useRef(false)
+  const card = useRef<HTMLDivElement>(null)
+  const stepLabel = useRef<HTMLParagraphElement>(null)
+  // After a render, move focus where a keyboard or screen-reader user needs it next.
+  const focusNext = useRef<'error' | 'step' | null>(null)
+  useEffect(() => {
+    if (focusNext.current === 'error') card.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+    else if (focusNext.current === 'step') stepLabel.current?.focus()
+    focusNext.current = null
+  })
   const location = useLocation()
   const { step, answers: a } = draft
 
@@ -80,6 +89,9 @@ export function Survey() {
     if (Object.keys(e).length === 0) {
       setDraft(d => ({ ...d, step: (step + 1) as Step }))
       window.scrollTo?.({ top: 0 })
+      focusNext.current = 'step'
+    } else {
+      focusNext.current = 'error'
     }
   }
 
@@ -88,7 +100,10 @@ export function Survey() {
     const full = withNumbers(draft)
     const e = validateStep(5, full)
     setErrors(e)
-    if (Object.keys(e).length) return
+    if (Object.keys(e).length) {
+      focusNext.current = 'error'
+      return
+    }
     sending.current = true
     setStatus('sending')
     const result = await submitResponse(full as Answers)
@@ -117,13 +132,13 @@ export function Survey() {
           <p className="muted">Want to hear when Pro is ready? Join the waitlist below.</p>
         </div>
       ) : (
-        <div className="card survey-card">
+        <div className="card survey-card" ref={card}>
           <div className="progress" aria-hidden="true">
             {STEPS.map(s => (
               <span key={s} className={s < step ? 'done' : s === step ? 'now' : ''} />
             ))}
           </div>
-          <p className="step-count mono">Step {step} of 5</p>
+          <p className="step-count mono" tabIndex={-1} ref={stepLabel}>Step {step} of 5</p>
 
           {step === 1 && (
             <>
@@ -132,8 +147,9 @@ export function Survey() {
               <div className="field">
                 <label htmlFor="hours">Hours a day on a laptop, roughly</label>
                 <input id="hours" type="number" inputMode="numeric" min={0} max={16} value={draft.hoursText}
+                  aria-invalid={errors.hours ? true : undefined} aria-describedby={errors.hours ? 'hours-error' : undefined}
                   onChange={ev => setDraft(d => ({ ...d, hoursText: ev.target.value }))} />
-                {errors.hours && <p className="error">{errors.hours}</p>}
+                {errors.hours && <p className="error" id="hours-error">{errors.hours}</p>}
               </div>
             </>
           )}
@@ -154,7 +170,7 @@ export function Survey() {
           )}
 
           {step === 4 && (
-            <fieldset className="field">
+            <fieldset className="field" aria-describedby={errors.price ? 'price-error' : undefined}>
               <legend>Imagine Rewind Pro as a one-year licence. At what price would it be…</legend>
               <div className="prices">
                 {PRICE_FIELDS.map(([key, label, id]) => (
@@ -163,12 +179,13 @@ export function Survey() {
                     <div className="rupee">
                       <span aria-hidden="true">₹</span>
                       <input id={`price-${id}`} inputMode="numeric" autoComplete="off" value={draft.priceText[key]}
+                        aria-invalid={errors.price ? true : undefined} aria-describedby={errors.price ? 'price-error' : undefined}
                         onChange={ev => setDraft(d => ({ ...d, priceText: { ...d.priceText, [key]: ev.target.value } }))} />
                     </div>
                   </div>
                 ))}
               </div>
-              {errors.price && <p className="error">{errors.price}</p>}
+              {errors.price && <p className="error" id="price-error">{errors.price}</p>}
             </fieldset>
           )}
 
@@ -180,8 +197,8 @@ export function Survey() {
               <Checks legend="Which features matter most?" hint="Pick up to 3." name="topFeatures" options={FEATURES} values={a.topFeatures ?? []} onToggle={v => toggle('topFeatures', v)} error={errors.topFeatures} />
               <div className="field">
                 <label htmlFor="comment">Anything else? <span className="faint">(optional)</span></label>
-                <textarea id="comment" rows={3} maxLength={1200} value={a.comment ?? ''} onChange={ev => set({ comment: ev.target.value })} />
-                {errors.comment && <p className="error">{errors.comment}</p>}
+                <textarea id="comment" aria-invalid={errors.comment ? true : undefined} aria-describedby={errors.comment ? 'comment-error' : undefined} rows={3} maxLength={1200} value={a.comment ?? ''} onChange={ev => set({ comment: ev.target.value })} />
+                {errors.comment && <p className="error" id="comment-error">{errors.comment}</p>}
               </div>
             </>
           )}
@@ -212,12 +229,13 @@ export function Survey() {
 }
 
 function Fieldset({ legend, hint, error, children }: { legend: string; hint?: string; error?: string; children: ReactNode }) {
+  const errorId = useId()
   return (
-    <fieldset className="field">
+    <fieldset className="field" aria-describedby={error ? errorId : undefined}>
       <legend>{legend}</legend>
       {hint && <p className="hint">{hint}</p>}
       {children}
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" id={errorId}>{error}</p>}
     </fieldset>
   )
 }
@@ -228,7 +246,7 @@ function Choice<T extends string>(p: { legend: string; name: string; options: [T
       <div className="options">
         {p.options.map(([value, label]) => (
           <label key={value} className="option">
-            <input type="radio" name={p.name} checked={p.value === value} onChange={() => p.onPick(value)} />
+            <input aria-invalid={p.error ? true : undefined} type="radio" name={p.name} checked={p.value === value} onChange={() => p.onPick(value)} />
             <span>{label}</span>
           </label>
         ))}
@@ -243,7 +261,7 @@ function Checks(p: { legend: string; hint: string; name: string; options: string
       <div className="options">
         {p.options.map(label => (
           <label key={label} className="option">
-            <input type="checkbox" name={p.name} checked={p.values.includes(label)} onChange={() => p.onToggle(label)} />
+            <input aria-invalid={p.error ? true : undefined} type="checkbox" name={p.name} checked={p.values.includes(label)} onChange={() => p.onToggle(label)} />
             <span>{label}</span>
           </label>
         ))}
@@ -258,7 +276,7 @@ function ScoreRow(p: { legend: string; low: string; high: string; name: string; 
       <div className="scores">
         {([1, 2, 3, 4, 5] as Score[]).map(v => (
           <label key={v} className="score">
-            <input type="radio" name={p.name} checked={p.value === v} onChange={() => p.onPick(v)} />
+            <input aria-invalid={p.error ? true : undefined} type="radio" name={p.name} checked={p.value === v} onChange={() => p.onPick(v)} />
             <span>{v}</span>
           </label>
         ))}

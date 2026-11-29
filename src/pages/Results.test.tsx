@@ -101,4 +101,27 @@ describe('Results', () => {
     await user.click(await screen.findByRole('button', { name: 'Download CSV' }))
     expect(await blob!.text()).toBe(toCsv(rows))
   })
+
+  it('skips malformed rows instead of breaking the dashboard', async () => {
+    data.getSession.mockResolvedValue({ email: 'owner@example.com', userId: 'u1' })
+    data.isAdmin.mockResolvedValue(true)
+    const bad = [
+      { created_at: '2026-12-01T10:00:00Z', answers: {} },
+      { created_at: '2026-12-01T10:00:00Z', answers: { ...base, topFeatures: 'Works offline' } },
+      { created_at: '2026-12-01T10:00:00Z', answers: { ...base, price: { tooCheap: 900, bargain: 10, expensive: 20, tooExpensive: 30 } } },
+    ]
+    data.fetchResponses.mockResolvedValue([...responses(4), ...bad])
+    renderResults()
+    expect(await screen.findByText('4 responses')).toBeInTheDocument()
+    expect(screen.getByText(/3 malformed responses skipped/)).toBeInTheDocument()
+  })
+
+  it('shows an error, not endless loading, when the results cannot be loaded', async () => {
+    data.getSession.mockResolvedValue({ email: 'owner@example.com', userId: 'u1' })
+    data.isAdmin.mockResolvedValue(true)
+    data.fetchResponses.mockRejectedValue(new Error('network'))
+    renderResults()
+    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't load the results")
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
+  })
 })

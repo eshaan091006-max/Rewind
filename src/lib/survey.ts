@@ -140,3 +140,17 @@ export function validateStep(step: Step, a: Partial<Answers>): Errors {
   }
   return e
 }
+
+const strings = (v: unknown) => Array.isArray(v) && v.every(s => typeof s === 'string')
+const oneOf = (options: [string, string][], v: unknown) => options.some(([key]) => key === v)
+
+/** True only for a complete, well-formed set of answers. Rows are written straight to the database
+ * by anyone holding the public key, so stored answers are checked again before they are analysed. */
+export function isCompleteAnswers(a: unknown): a is Answers {
+  if (!a || typeof a !== 'object') return false
+  const x = a as Partial<Answers>
+  if (![x.workarounds, x.safeguards, x.topFeatures].every(strings) || typeof x.comment !== 'string') return false
+  if (!oneOf(ROLES, x.role) || !oneOf(OSES, x.os) || !oneOf(FREQUENCIES, x.frequency)) return false
+  if (!oneOf(TRUSTS, x.trust) || !oneOf(MODELS, x.model)) return false
+  return STEPS.every(step => Object.keys(validateStep(step, x)).length === 0)
+}

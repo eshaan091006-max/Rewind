@@ -53,4 +53,9 @@ describe('Landing', () => {
       expect(within(pricing).getByText(f).closest('li')?.textContent).toMatch(/planned/i)
     }
   })
+
+  it('makes no idle-cost claim the evaluation did not measure', () => {
+    renderLanding()
+    expect(screen.queryByText(/nothing at all while|draws nothing/i)).toBeNull()
+  })
 })

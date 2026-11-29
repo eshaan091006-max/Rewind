@@ -64,3 +64,17 @@ describe('joinWaitlist', () => {
     expect(await joinWaitlist('a@b.co', true)).toEqual({ ok: false, error: 'duplicate' })
   })
 })
+
+describe('reading results', () => {
+  it('throws instead of reporting zero responses when the query fails', async () => {
+    from.mockImplementationOnce((() => ({ select: () => ({ order: async () => ({ data: null, error: { message: 'boom' } }) }) })) as never)
+    const { fetchResponses } = await load()
+    await expect(fetchResponses()).rejects.toThrow()
+  })
+
+  it('throws instead of reporting an empty waitlist when the count fails', async () => {
+    from.mockImplementationOnce((() => ({ select: async () => ({ count: null, error: { message: 'boom' } }) })) as never)
+    const { waitlistCount } = await load()
+    await expect(waitlistCount()).rejects.toThrow()
+  })
+})

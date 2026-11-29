@@ -83,13 +83,15 @@ export async function isAdmin(): Promise<boolean> {
 export async function fetchResponses(): Promise<StoredResponse[]> {
   const c = await db()
   if (!c) return []
-  const { data } = await c.from('market_responses').select('created_at, answers').order('created_at')
+  const { data, error } = await c.from('market_responses').select('created_at, answers').order('created_at')
+  if (error) throw new Error(error.message)
   return (data ?? []) as StoredResponse[]
 }
 
 export async function waitlistCount(): Promise<number> {
   const c = await db()
   if (!c) return 0
-  const { count } = await c.from('waitlist').select('id', { count: 'exact', head: true })
+  const { count, error } = await c.from('waitlist').select('id', { count: 'exact', head: true })
+  if (error) throw new Error(error.message)
   return count ?? 0
 }

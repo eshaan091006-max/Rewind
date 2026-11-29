@@ -3,35 +3,49 @@ import { PriceChart, rupees } from '../components/PriceChart'
 import { toCsv } from '../lib/csv'
 import { fetchResponses, getSession, isAdmin, sendSignInLink, signOut, waitlistCount, type StoredResponse } from '../lib/data'
 import { MIN_RESPONSES, vanWestendorp } from '../lib/pricing'
-import { MODELS, ROLES } from '../lib/survey'
+import { isCompleteAnswers, MODELS, ROLES } from '../lib/survey'
 import './results.css'
 
-type View = 'loading' | 'signed_out' | 'not_admin' | 'ready'
+type View = 'loading' | 'signed_out' | 'not_admin' | 'ready' | 'error'
 
 export function Results() {
   const [view, setView] = useState<View>('loading')
   const [rows, setRows] = useState<StoredResponse[]>([])
   const [waitlist, setWaitlist] = useState(0)
 
+  const [attempt, setAttempt] = useState(0)
+
   useEffect(() => {
     let live = true
     ;(async () => {
-      const session = await getSession()
-      if (!session) return live && setView('signed_out')
-      if (!(await isAdmin())) return live && setView('not_admin')
-      const [r, w] = await Promise.all([fetchResponses(), waitlistCount()])
-      if (live) {
-        setRows(r)
-        setWaitlist(w)
-        setView('ready')
+      try {
+        const session = await getSession()
+        if (!session) return live && setView('signed_out')
+        if (!(await isAdmin())) return live && setView('not_admin')
+        const [r, w] = await Promise.all([fetchResponses(), waitlistCount()])
+        if (live) {
+          setRows(r)
+          setWaitlist(w)
+          setView('ready')
+        }
+      } catch {
+        if (live) setView('error')
       }
     })()
     return () => {
       live = false
     }
-  }, [])
+  }, [attempt])
 
   if (view === 'loading') return <section className="page narrow"><p className="muted">Loading…</p></section>
+  if (view === 'error')
+    return (
+      <section className="page narrow">
+        <h1>Survey results</h1>
+        <p className="error" role="alert">Couldn't load the results. Check your connection.</p>
+        <button className="btn" onClick={() => { setView('loading'); setAttempt(n => n + 1) }}>Try again</button>
+      </section>
+    )
   if (view === 'signed_out') return <SignIn />
   if (view === 'not_admin')
     return (
@@ -71,7 +85,9 @@ function SignIn() {
 
 const pct = (part: number, whole: number) => (whole ? `${Math.round((part / whole) * 100)}%` : '–')
 
-function Dashboard({ rows, waitlist }: { rows: StoredResponse[]; waitlist: number }) {
+function Dashboard({ rows: stored, waitlist }: { rows: StoredResponse[]; waitlist: number }) {
+  const rows = stored.filter(r => isCompleteAnswers(r.answers))
+  const skipped = stored.length - rows.length
   const answers = rows.map(r => r.answers)
   const { curves, points } = vanWestendorp(answers.map(a => a.price))
   const keen = (a: (typeof answers)[number]) => a.useIfFree >= 4
@@ -93,6 +109,7 @@ function Dashboard({ rows, waitlist }: { rows: StoredResponse[]; waitlist: numbe
         <div>
           <h1>Survey results</h1>
           <p className="stats mono"><span>{rows.length} responses</span><span>{waitlist} on the waitlist</span></p>
+          {skipped > 0 && <p className="faint small">{skipped} malformed {skipped === 1 ? 'response' : 'responses'} skipped</p>}
         </div>
         <div className="actions">
           <button className="btn" onClick={download}>Download CSV</button>
