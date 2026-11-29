@@ -1,0 +1,43 @@
+.survey .eyebrow-time { color: var(--rec); font-size: 13px; margin: 0 0 14px; }
+.survey h1 { font-size: clamp(36px, 5vw, 56px); }
+.survey-card, .thanks, .waitlist { margin-top: 28px; }
+.progress { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+.progress span { height: 6px; border-radius: 3px; background: var(--raised); transition: background 0.3s; }
+.progress span.done { background: var(--amber); }
+.progress span.now { background: linear-gradient(90deg, var(--amber) 50%, var(--raised) 50%); background-size: 200% 100%; animation: tape 1.6s ease-in-out infinite alternate; }
+@keyframes tape { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.step-count { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+
+.field { border: 0; padding: 0; margin: 26px 0 0; }
+.field legend, .field > label { font-weight: 700; font-size: 18px; margin-bottom: 10px; padding: 0; display: block; line-height: 1.35; }
+.hint { color: var(--faint); font-size: 14px; margin: -4px 0 10px; }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.option, .score, .consent { position: relative; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.option { min-height: 50px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 11px; background: var(--bg); transition: border-color 0.15s, background 0.15s; }
+.option:hover { border-color: var(--faint); }
+.option:has(input:checked) { border-color: var(--amber); background: var(--amber-soft); }
+.option input, .consent input { width: 18px; height: 18px; accent-color: var(--amber); flex: none; }
+.scores { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-width: 420px; }
+.score input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.score span { flex: 1; display: grid; place-items: center; min-height: 48px; border: 1px solid var(--line-strong); border-radius: 10px; font: 700 16px var(--mono); }
+.score:has(input:checked) span { background: var(--amber); border-color: var(--amber); color: var(--bg); }
+.score:has(input:focus-visible) span { outline: 3px solid var(--amber); outline-offset: 2px; }
+.score-ends { display: flex; justify-content: space-between; max-width: 420px; font-size: 13px; margin-top: 6px; }
+
+input[type='number'], input[type='email'], .rupee input, textarea {
+  font: 16px var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line-strong);
+  border-radius: 10px; padding: 12px 14px; width: 100%; max-width: 420px;
+}
+textarea { max-width: none; resize: vertical; }
+input:focus-visible, textarea:focus-visible { border-color: var(--amber); outline: none; box-shadow: 0 0 0 3px var(--amber-soft); }
+.prices { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.price label { display: block; font-size: 15px; color: var(--muted); margin-bottom: 6px; min-height: 2.6em; }
+.rupee { display: flex; align-items: center; gap: 8px; }
+.rupee span { font: 700 18px var(--mono); color: var(--amber); }
+.rupee input { font-family: var(--mono); }
+
+.actions { display: flex; gap: 10px; margin-top: 28px; flex-wrap: wrap; }
+.error { color: #ff8a7e; font-size: 15px; margin: 8px 0 0; }
+.ok { color: var(--good); font-size: 15px; margin: 8px 0 0; }
+.consent { margin-top: 14px; font-size: 15px; color: var(--muted); }
+.thanks h2, .waitlist h2 { font-size: 28px; }
