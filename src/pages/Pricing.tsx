@@ -22,10 +22,12 @@ export function Pricing() {
               <p className="price mono">₹0</p>
               <p className="muted">Everything Rewind does today, during the beta.</p>
               <ul>
-                <li>Search by words, meaning and time</li>
-                <li>Privacy guard and encrypted storage</li>
-                <li>Timeline, Settings, start at sign-in</li>
-                <li>Windows OCR, or Tesseract if installed</li>
+                <li>Search by words, meaning and time, and Ask Rewind</li>
+                <li>Privacy guard, encrypted storage, locked history</li>
+                <li>My day, weekly wrap, time-lapse</li>
+                <li>Tesseract bundled in the installer</li>
+                <li>Every monitor captured</li>
+                <li>Encrypted backup and restore</li>
               </ul>
               <DownloadButton primary={false} />
             </div>
@@ -34,10 +36,9 @@ export function Pricing() {
               <p className={`price mono ${price ? '' : 'pending'}`}>{price ?? 'Price set by our survey'}</p>
               <p className="muted">Not on sale yet. Join the waitlist and we'll email you once, when it's ready.</p>
               <ul>
-                <li>Tesseract bundled in the installer <span className="tag">planned</span></li>
                 <li>Unlimited history <span className="tag">planned</span></li>
-                <li>All monitors captured <span className="tag">planned</span></li>
-                <li>Encrypted history backup <span className="tag">planned</span></li>
+                <li>A larger on-device AI model for answers <span className="tag">planned</span></li>
+                <li>Browser extension in the Chrome Web Store <span className="tag">planned</span></li>
               </ul>
               {config.surveyUrl ? (
                 <a className="btn primary" href={`${config.surveyUrl}/#waitlist`}>Join the waitlist</a>

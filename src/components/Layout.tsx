@@ -7,6 +7,7 @@ import { ScrollDeck } from './ScrollDeck'
 
 const PAGES: [string, string][] = [
   ['/how-it-works', 'How it works'],
+  ['/features', 'Features'],
   ['/security', 'Security'],
   ['/compare', 'Compare'],
   ['/pricing', 'Pricing'],

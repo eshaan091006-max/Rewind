@@ -9,6 +9,7 @@ vi.mock('../config', () => ({ config }))
 
 import { AppRoutes } from '../App'
 import { Compare } from './Compare'
+import { Features } from './Features'
 import { Home } from './Home'
 import { HowItWorks } from './HowItWorks'
 import { Pricing } from './Pricing'
@@ -108,9 +109,18 @@ describe('Pricing', () => {
 
   it('marks every Pro feature as planned', () => {
     show(<Pricing />)
-    const pricing = screen.getByRole('region', { name: /pricing/i })
-    for (const f of ['Tesseract bundled in the installer', 'Unlimited history', 'All monitors captured', 'Encrypted history backup']) {
-      expect(within(pricing).getByText(f).closest('li')?.textContent).toMatch(/planned/i)
+    const pro = document.querySelector('.plan.pro') as HTMLElement
+    const items = within(pro).getAllByRole('listitem')
+    expect(items.length).toBeGreaterThan(0)
+    for (const li of items) expect(li.textContent).toMatch(/planned/i)
+  })
+
+  it('lists the features that shipped in 0.3 as free, not planned', () => {
+    show(<Pricing />)
+    const free = document.querySelector('.plan:not(.pro)') as HTMLElement
+    for (const f of [/tesseract bundled/i, /every monitor/i, /encrypted backup/i]) {
+      const li = within(free).getByText(f).closest('li')
+      expect(li?.textContent).not.toMatch(/planned/i)
     }
   })
 
@@ -148,5 +158,21 @@ describe('Navigation', () => {
     await user.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Pricing' }))
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/pricing/i)
+  })
+})
+
+describe('Features', () => {
+  it('is in the navigation and groups what Rewind does', () => {
+    render(<MemoryRouter initialEntries={['/features']}><AppRoutes /></MemoryRouter>)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/everything rewind does/i)
+    for (const group of [/find it/i, /understand your time/i, /keep it private/i, /keep and share/i, /make it yours/i]) {
+      expect(screen.getByRole('heading', { level: 2, name: group })).toBeInTheDocument()
+    }
+    expect(screen.getAllByRole('link', { name: /^features$/i }).some(a => a.getAttribute('href') === '/features')).toBe(true)
+  })
+
+  it('is honest about what is experimental', () => {
+    show(<Features />)
+    expect(screen.getByText(/ai answers/i).closest('li')?.textContent).toMatch(/experimental/i)
   })
 })

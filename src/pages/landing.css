@@ -307,3 +307,13 @@ html.rewinding body::after {
 .band { border-top-color: rgba(255, 255, 255, 0.05); }
 .page-hero .lede { font-size: clamp(19px, 1.6vw, 22px); }
 .privacy-grid h2 { font-size: clamp(34px, 4.4vw, 52px); }
+
+/* Features page */
+.feature-group h2 { margin-bottom: 4px; }
+.feature-list { list-style: none; padding: 0; margin: 24px 0 0; display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; }
+.feature-list li { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px;
+  border: 1px solid var(--line, rgba(255,255,255,.08)); border-radius: 12px; }
+.feature-list strong { font-weight: 650; }
+.feature-list span { opacity: .75; line-height: 1.5; }
+@media (max-width: 720px) { .feature-list { grid-template-columns: 1fr; } }

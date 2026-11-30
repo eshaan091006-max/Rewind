@@ -3,6 +3,7 @@ import { Layout } from './components/Layout'
 import { Download } from './pages/Download'
 import { Compare } from './pages/Compare'
 import { Home } from './pages/Home'
+import { Features } from './pages/Features'
 import { HowItWorks } from './pages/HowItWorks'
 import { Pricing } from './pages/Pricing'
 import { Privacy } from './pages/Privacy'
@@ -24,6 +25,7 @@ export function AppRoutes() {
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="how-it-works" element={<HowItWorks />} />
+        <Route path="features" element={<Features />} />
         <Route path="security" element={<Security />} />
         <Route path="compare" element={<Compare />} />
         <Route path="pricing" element={<Pricing />} />
