@@ -15,6 +15,9 @@ const GROUPS: Group[] = [
       ['Ctrl+Alt+R from anywhere', 'Rewind opens with the search box ready, whatever app you are in.'],
       ['Filters and stars', 'Limit a search to one app or a few days; star moments to find them again.'],
       ['Scrub full screen', 'Ctrl+Alt+Z and scroll to rewind your screen like a tape.'],
+      ['Search by picture', 'Describe how a screen looked, like "a video player" or "a chat", and find it. An optional image model runs on your PC.'],
+      ['What was said in calls', 'Meeting memory writes down Zoom, Teams, Meet and Discord calls on your PC, so "what did they say about the deadline" finds the line. Only the text is kept.'],
+      ['Clipboard history', 'Everything you copied, searchable with Ctrl+Shift+V. Copies from password managers are never kept.'],
     ],
   },
   {
@@ -25,6 +28,7 @@ const GROUPS: Group[] = [
       ['Noticed on screen', 'Deadlines, to-dos and meetings you saw, each linked to its moment.'],
       ['Weekly wrap', 'Your longest focus session, busiest day, top apps and what you searched for.'],
       ['Time-lapse', 'A whole day as a one-minute video, from the already-redacted screenshots.'],
+      ['Daily notes', 'Each day written as a Markdown note in your Obsidian vault or any folder: time per app, starred moments, what was said in meetings.'],
     ],
   },
   {
@@ -48,6 +52,8 @@ const GROUPS: Group[] = [
       ['Compare', 'See what changed in a window since the last time it was saved.'],
       ['Export with a note', 'A moment as a PDF or PNG, still blacked out, for a bug report or a friend.'],
       ['Screen recording', 'Record a video with a button or by saying "start recording".'],
+      ['Pick up where you left off', 'Reopen the pages, files and apps you had open at any moment.'],
+      ['Years in a few GB', 'Old screens are shrunk to about a third of their size with their text kept, and chat apps can be kept for less.'],
     ],
   },
   {
@@ -58,6 +64,7 @@ const GROUPS: Group[] = [
       ['Light or dark', 'Follows Windows, with five highlight colours.'],
       ['Hindi and Marathi', 'The main window, tray and welcome screen in हिन्दी or मराठी.'],
       ['Larger text and keyboard access', 'Text up to 130%, every button reachable with Tab and named for screen readers.'],
+      ['Health and updates', 'See disk use, errors and CPU cost at a glance, send a report with none of your history, and get verified updates.'],
     ],
   },
 ]

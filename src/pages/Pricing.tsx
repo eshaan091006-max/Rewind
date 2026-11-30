@@ -28,6 +28,8 @@ export function Pricing() {
                 <li>Tesseract bundled in the installer</li>
                 <li>Every monitor captured</li>
                 <li>Encrypted backup and restore</li>
+                <li>Meeting memory, search by picture, clipboard history</li>
+                <li>Daily notes and storage tiers</li>
               </ul>
               <DownloadButton primary={false} />
             </div>
