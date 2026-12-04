@@ -11,7 +11,8 @@ describe('findMoment', () => {
   it('matches what people would type, by meaning words not exact titles', () => {
     expect(findMoment('deploying my website')?.id).toBe('deploy')
     expect(findMoment('the games in my library')?.id).toBe('games')
-    expect(findMoment('that GITHUB repo')?.id).toBe('chat')
+    expect(findMoment('my GITHUB profile')?.id).toBe('github')
+    expect(findMoment('importing the repo')?.id).toBe('vercel')
   })
 
   it('returns nothing for queries the demo tape cannot answer', () => {

@@ -26,14 +26,20 @@ export const MOMENTS: Moment[] = [
     words: ['game', 'games', 'gaming', 'steam', 'library', 'deadlock', 'play', 'played', 'playing', 'hours'],
   },
   {
-    id: 'chat', src: '/screens/real-chat.webp', when: '22:53:16', day: 'FRI 04 DEC',
-    alt: "Rewind finding a Claude chat about pushing the website to GitHub, after a search for 'the github repo for the website'",
-    caption: 'A Claude chat about pushing this website to GitHub, five things blacked out',
-    words: ['github', 'repo', 'repository', 'push', 'pushed', 'claude', 'chat', 'ai', 'conversation', 'code'],
+    id: 'github', src: '/screens/real-github.webp', when: '22:59:06', day: 'FRI 04 DEC',
+    alt: "Rewind finding a GitHub profile page, after a search for 'my github profile'",
+    caption: 'My GitHub profile: 418 contributions in the last year',
+    words: ['github', 'profile', 'account', 'contributions', 'repos', 'repositories', 'commits', 'page'],
+  },
+  {
+    id: 'vercel', src: '/screens/real-vercel.webp', when: '22:51:46', day: 'FRI 04 DEC',
+    alt: "Rewind finding the Vercel page that imported the Rewind repository, after a search for 'importing the rewind repo into vercel'",
+    caption: 'Vercel, importing the Rewind repo. Three things were blacked out before saving',
+    words: ['import', 'importing', 'imported', 'repo', 'repository', 'project', 'new', 'name', 'rewind'],
   },
 ]
 
-export const EXAMPLES = ['deploying my website', 'the games in my library', 'the github repo']
+export const EXAMPLES = ['deploying my website', 'the games in my library', 'my github profile', 'importing the repo']
 
 export function findMoment(query: string): Moment | null {
   const words = query.toLowerCase().match(/[a-z]+/g) ?? []
