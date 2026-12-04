@@ -36,8 +36,8 @@ export function HowItWorks() {
             </p>
           </div>
           <figure className="shot">
-            <img src="/screens/search.webp" width={1440} height={900} loading="lazy"
-              alt="Search results for 'that python crash' with the matching moment on the timeline" />
+            <img src="/screens/real-deploy.webp" width={1440} height={900} loading="lazy"
+              alt="Search results for 'deploying my website' with the matching Vercel moment on the timeline" />
           </figure>
         </div>
       </section>

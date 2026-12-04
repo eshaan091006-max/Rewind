@@ -191,7 +191,7 @@ export function VhsScreen({ moment, seek }: { moment: Moment | null; seek: numbe
       </svg>
       <div className="crt-glass">
         <canvas ref={canvas} className="crt-canvas" style={level ? { filter: `url(#${filterId})` } : undefined}
-          role="img" aria-label={moment ? moment.alt : 'Static: nothing on the demo tape matches'} />
+          role="img" aria-label={moment ? moment.alt : 'Static: nothing on the tape matches'} />
         {!level && moment && <img className="crt-still" src={moment.src} alt="" />}
         <span className="crt-osd crt-osd-tl mono" ref={osd}>{'▶ PLAY'}</span>
         <span className="crt-osd crt-osd-tr mono"><span className="rec-dot" aria-hidden="true" /> <span ref={tc}>{moment?.when ?? '--:--:--'}</span></span>

@@ -11,9 +11,9 @@ import { TICKER } from '../content'
 import { reducedMotion, useReveal } from '../lib/motion'
 
 const CHAPTERS = [
-  { n: 'A1', to: '/how-it-works', title: 'How it works', body: 'Capture, read, hide secrets, search. Four steps, all on your laptop.', img: '/screens/search.webp' },
-  { n: 'A2', to: '/security', title: 'Security', body: 'What is never captured, what is blacked out, and how we tested it.', img: '/screens/redacted.webp' },
-  { n: 'B1', to: '/compare', title: 'Compare', body: 'Rewind next to Microsoft Recall, browser history and screenshots.', img: '/screens/settings.webp' },
+  { n: 'A1', to: '/how-it-works', title: 'How it works', body: 'Capture, read, hide secrets, search. Four steps, all on your laptop.', img: '/screens/real-deploy.webp' },
+  { n: 'A2', to: '/security', title: 'Security', body: 'What is never captured, what is blacked out, and how we tested it.', img: '/screens/real-chat.webp' },
+  { n: 'B1', to: '/compare', title: 'Compare', body: 'Rewind next to Microsoft Recall, browser history and screenshots.', img: '/screens/real-games.webp' },
   { n: 'B2', to: '/pricing', title: 'Pricing', body: 'Free during the beta. Pro is planned, and you help set its price.', img: '/screens/welcome.webp' },
 ]
 
@@ -102,7 +102,7 @@ export function Home() {
           </p>
         </div>
         <div className="hero-demo">
-          <p className="demo-try mono">{'▼'} TRY IT: THIS IS THE REAL APP, ON A MADE-UP DEMO TAPE</p>
+          <p className="demo-try mono">{'▼'} TRY IT: THE REAL APP, SEARCHING A REAL TAPE FROM OUR PC</p>
           <HeroDemo />
         </div>
       </section>

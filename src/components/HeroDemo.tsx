@@ -11,7 +11,7 @@ export function HeroDemo({ autoplay = true }: { autoplay?: boolean }) {
   const [query, setQuery] = useState(EXAMPLES[0])
   const [moment, setMoment] = useState<Moment | null>(MOMENTS[0])
   const [seek, setSeek] = useState(0)
-  const [status, setStatus] = useState(`Found 14:16, Thu 26 Nov: ${MOMENTS[0].caption}`)
+  const [status, setStatus] = useState(`Found 22:53, Fri 04 Dec: ${MOMENTS[0].caption}`)
   const touched = useRef(false)
   const box = useRef<HTMLDivElement>(null)
 

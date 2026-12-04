@@ -9,9 +9,9 @@ import { TrackingKnob } from './TrackingKnob'
 
 describe('findMoment', () => {
   it('matches what people would type, by meaning words not exact titles', () => {
-    expect(findMoment('that python crash')?.id).toBe('crash')
-    expect(findMoment('something I wanted to buy')?.id).toBe('buy')
-    expect(findMoment('the CART from saturday')?.id).toBe('buy')
+    expect(findMoment('deploying my website')?.id).toBe('deploy')
+    expect(findMoment('the games in my library')?.id).toBe('games')
+    expect(findMoment('that GITHUB repo')?.id).toBe('chat')
   })
 
   it('returns nothing for queries the demo tape cannot answer', () => {
@@ -33,8 +33,8 @@ describe('HeroDemo', () => {
     render(<MemoryRouter><HeroDemo autoplay={false} /></MemoryRouter>)
     const box = screen.getByRole('searchbox', { name: /describe what you saw/i })
     await user.clear(box)
-    await user.type(box, 'that python crash{Enter}')
-    expect(await screen.findByRole('status')).toHaveTextContent(/KeyError/)
+    await user.type(box, 'when I deployed the site{Enter}')
+    expect(await screen.findByRole('status')).toHaveTextContent(/Vercel/)
   })
 
   it('says so when nothing on the demo tape matches', async () => {
@@ -49,8 +49,8 @@ describe('HeroDemo', () => {
   it('offers example searches as buttons', async () => {
     const user = userEvent.setup()
     render(<MemoryRouter><HeroDemo autoplay={false} /></MemoryRouter>)
-    await user.click(screen.getByRole('button', { name: 'something I wanted to buy' }))
-    expect(await screen.findByRole('status')).toHaveTextContent(/checkout/i)
+    await user.click(screen.getByRole('button', { name: 'the games in my library' }))
+    expect(await screen.findByRole('status')).toHaveTextContent(/Deadlock/)
   })
 })
 

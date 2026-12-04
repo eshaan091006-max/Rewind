@@ -29,9 +29,9 @@ export function Security() {
             <div><dt>Never sent anywhere</dt><dd>No account, no cloud, no analytics. Rewind works with the network switched off.</dd></div>
           </dl>
           <figure className="shot">
-            <img src="/screens/redacted.webp" width={1440} height={900} loading="lazy"
-              alt="A saved checkout page with the card number blacked out and a note saying one item was blacked out before saving" />
-            <figcaption className="faint small">A checkout as Rewind stored it: the card number never reached the disk.</figcaption>
+            <img src="/screens/real-chat.webp" width={1440} height={900} loading="lazy"
+              alt="A saved screen from our own PC with five things blacked out and a note saying so" />
+            <figcaption className="faint small">A screen from our own PC as Rewind stored it: five things were blacked out before it reached the disk.</figcaption>
           </figure>
         </div>
       </section>
