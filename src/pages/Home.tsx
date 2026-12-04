@@ -1,23 +1,14 @@
-import type { PointerEvent } from 'react'
+import { Fragment, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { DownloadButton } from '../components/DownloadButton'
+import { HeroDemo } from '../components/HeroDemo'
+import { Redactor } from '../components/Redactor'
 import { Reels } from '../components/Reels'
+import { RewindDay } from '../components/RewindDay'
 import { TapeNoise } from '../components/TapeNoise'
 import { config } from '../config'
 import { TICKER } from '../content'
 import { reducedMotion, useReveal } from '../lib/motion'
-
-/** Tilt the hero screenshot toward the pointer. */
-function tilt(e: PointerEvent<HTMLElement>) {
-  if (e.pointerType !== 'mouse' || reducedMotion()) return
-  const r = e.currentTarget.getBoundingClientRect()
-  e.currentTarget.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 10}deg`)
-  e.currentTarget.style.setProperty('--rx', `${((e.clientY - r.top) / r.height - 0.5) * -8}deg`)
-}
-function untilt(e: PointerEvent<HTMLElement>) {
-  e.currentTarget.style.setProperty('--ry', '0deg')
-  e.currentTarget.style.setProperty('--rx', '0deg')
-}
 
 const CHAPTERS = [
   { n: 'A1', to: '/how-it-works', title: 'How it works', body: 'Capture, read, hide secrets, search. Four steps, all on your laptop.', img: '/screens/search.webp' },
@@ -26,15 +17,69 @@ const CHAPTERS = [
   { n: 'B2', to: '/pricing', title: 'Pricing', body: 'Free during the beta. Pro is planned, and you help set its price.', img: '/screens/welcome.webp' },
 ]
 
+const HEADLINE = "Find anything you've seen on your screen."
+
+/** The headline arrives the way a tape rewinds: last letter first, each one torn in from the right. */
+function RewoundHeadline() {
+  const words = HEADLINE.split(' ')
+  let i = 0
+  const total = HEADLINE.replace(/ /g, '').length
+  return (
+    <h1 className="mega glitch" data-text={HEADLINE}>
+      {words.map((w, wi) => (
+        <Fragment key={wi}>
+          <span className="mega-word">
+            {[...w].map(ch => {
+              const n = i++
+              return <span className="mega-ch" key={n} style={{ ['--d' as string]: `${(total - n) * 22}ms` }}>{ch}</span>
+            })}
+          </span>
+          {wi < words.length - 1 ? ' ' : ''}
+        </Fragment>
+      ))}
+    </h1>
+  )
+}
+
+/** Two rows of huge outlined type that slide against the scroll. */
+function GiantType({ text }: { text: string }) {
+  const row1 = useRef<HTMLDivElement>(null)
+  const row2 = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (reducedMotion()) return
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const y = scrollY
+      if (row1.current) row1.current.style.transform = `translateX(${-(y * 0.35) % 1200}px)`
+      if (row2.current) row2.current.style.transform = `translateX(${-1200 + ((y * 0.5) % 1200)}px)`
+    }
+    const on = () => { if (!raf) raf = requestAnimationFrame(update) }
+    update()
+    addEventListener('scroll', on, { passive: true })
+    return () => {
+      cancelAnimationFrame(raf)
+      removeEventListener('scroll', on)
+    }
+  }, [])
+  const line = Array.from({ length: 8 }, () => text).join(' ')
+  return (
+    <div className="giant" aria-hidden="true">
+      <div className="giant-row" ref={row1}>{line}</div>
+      <div className="giant-row solid" ref={row2}>{line}</div>
+    </div>
+  )
+}
+
 export function Home() {
   const root = useReveal<HTMLDivElement>()
   return (
     <div className="landing" ref={root}>
-      <section className="hero">
+      <section className="hero hero-x">
         <TapeNoise />
         <div className="hero-copy">
-          <p className="rec mono"><span className="rec-dot" aria-hidden="true" /> REC <Reels size={34} /></p>
-          <h1 className="glitch" data-text="Find anything you've seen on your screen.">Find anything you've seen on your screen.</h1>
+          <p className="rec mono"><span className="rec-dot" aria-hidden="true" /> REC <Reels size={34} /> <span className="faint">SP · 00:00:00:00</span></p>
+          <RewoundHeadline />
           <p className="lede">
             Rewind is a private, on-device screen memory for everyday Windows laptops. Describe what you saw,
             and rewind straight to it. Nothing ever leaves your laptop.
@@ -56,19 +101,34 @@ export function Home() {
             Free beta · Windows 10 and 11 · no account, no cloud · <Link to="/security#how-we-tested">How we tested</Link>
           </p>
         </div>
-        <figure className="hero-shot" onPointerMove={tilt} onPointerLeave={untilt}>
-          <div className="screen">
-            <img src="/screens/search.webp" width={1440} height={900}
-              alt="Rewind finding a Stack Overflow page about a Python KeyError, and the traceback itself, after a search for 'that python crash'" />
+        <div className="hero-demo">
+          <p className="demo-try mono">{'▼'} TRY IT: THIS IS THE REAL APP, ON A MADE-UP DEMO TAPE</p>
+          <HeroDemo />
+        </div>
+      </section>
+
+      <GiantType text={'◀◀ REWIND'} />
+
+      <RewindDay />
+
+      <section className="band privacy-x">
+        <div className="wrap privacy-x-grid">
+          <div className="reveal">
+            <p className="chapter mono"><span className="rec-dot" aria-hidden="true" /> THE PRIVACY GUARD</p>
+            <h2>Secrets are blacked out before anything is saved.</h2>
+            <p className="lede">
+              OTPs, card numbers, passwords and keys are found and covered on your laptop, before a single
+              pixel is written. Private windows, banking sites and password managers are never captured at all.
+            </p>
+            <Link className="btn" to="/security">What's never captured</Link>
           </div>
-          <div className="scrubber" aria-hidden="true"><span className="playhead" /></div>
-          <figcaption className="faint small">The real app, on made-up demo screens.</figcaption>
-        </figure>
+          <div className="reveal"><Redactor /></div>
+        </div>
       </section>
 
       <div className="ticker" aria-hidden="true">
         <div className="ticker-row mono">
-          {[...TICKER, ...TICKER].map((t, i) => <span key={i}>● {t}</span>)}
+          {[...TICKER, ...TICKER].map((t, i) => <span key={i}>{'◀◀'} {t}</span>)}
         </div>
       </div>
 
@@ -78,7 +138,7 @@ export function Home() {
           <div className="chapters">
             {CHAPTERS.map(c => (
               <Link key={c.to} to={c.to} className="cassette">
-                <span className="cassette-label mono"><span>SIDE {c.n}</span><span>▶</span></span>
+                <span className="cassette-label mono"><span>SIDE {c.n}</span><span>{'▶'}</span></span>
                 <span className="cassette-window" aria-hidden="true">
                   <img src={c.img} alt="" loading="lazy" />
                   <span className="cassette-reels"><Reels size={40} speed={4} /></span>
@@ -91,10 +151,10 @@ export function Home() {
         </div>
       </section>
 
-      <section className="band final">
+      <section className="band final final-x">
         <div className="wrap final-inner reveal">
-          <Reels size={44} speed={3} />
-          <h2>Stop losing what you've already seen.</h2>
+          <Reels size={60} speed={2} />
+          <h2 className="final-big glitch" data-text="Stop losing what you've already seen.">Stop losing what you've already seen.</h2>
           <div className="cta">
             <DownloadButton />
             <Link className="btn" to="/download">Install guide</Link>

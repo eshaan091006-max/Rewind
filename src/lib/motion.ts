@@ -1,7 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 
-export const reducedMotion = () =>
-  typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+/** True when motion should be calm: the system asks for reduced motion, unless the visitor has
+ * turned the tracking knob up themselves (an explicit choice wins over the system default), or
+ * the knob is set to off. */
+export const reducedMotion = () => {
+  if (typeof window === 'undefined') return false
+  let knob: string | null = null
+  try { knob = localStorage.getItem('rewind-vhs') } catch { /* private mode */ }
+  if (knob === '0') return true
+  if (knob !== null && /^[1-3]$/.test(knob)) return false
+  return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+}
 
 /** Adds `in` to every `.reveal` under the returned ref as it scrolls into view. Without
  * IntersectionObserver (old browsers, tests) or with reduced motion, everything is shown at once. */

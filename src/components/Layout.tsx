@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import '../pages/landing.css'
+import '../pages/crazy.css'
 import { config } from '../config'
 import { Mark } from './Mark'
 import { ScrollDeck } from './ScrollDeck'
+import { TrackingKnob } from './TrackingKnob'
+import { useVhs } from '../lib/vhs'
 
 const PAGES: [string, string][] = [
   ['/how-it-works', 'How it works'],
@@ -17,6 +20,8 @@ const PAGES: [string, string][] = [
 export function Layout() {
   const [open, setOpen] = useState(false)
   const { pathname, hash } = useLocation()
+  // Turning the effects on or off restarts the page's animations under the new setting.
+  const moving = useVhs() > 0
 
   // A new page starts at the top, or at its #section; the menu closes behind you.
   useEffect(() => {
@@ -49,7 +54,7 @@ export function Layout() {
         </nav>
       </header>
       <main>
-        <div key={pathname} className="page-cut">
+        <div key={`${pathname}:${moving}`} className="page-cut">
           <Outlet />
         </div>
       </main>
@@ -60,6 +65,7 @@ export function Layout() {
         </p>
       </footer>
       <ScrollDeck />
+      <TrackingKnob />
     </div>
   )
 }
