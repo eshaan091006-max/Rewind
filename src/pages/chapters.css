@@ -1,0 +1,123 @@
+/* ---------- the chapter pages, in the home page's tape world ----------
+   Shares crazy.css's CRT, chroma and tracking-knob variables. `html` prefixes beat the global
+   `.mono` and base rules, which load later. */
+
+/* Headings that rewind in */
+html .rewound .rw-word { display: inline-block; white-space: nowrap; }
+html .rewound .rw-ch { display: inline-block; animation: rewind-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: var(--d); }
+html .rewound .rw-accent .rw-ch { color: var(--amber); }
+[data-vhs='0'] .rewound .rw-ch { animation: none; }
+
+/* Page hero: the chapter code, huge and hollow, behind the title */
+html .page-hero { padding-top: clamp(64px, 10vw, 140px); }
+html .page-hero h1 { font-size: clamp(46px, 8vw, 112px); line-height: 0.95; letter-spacing: -0.045em; max-width: 13ch; }
+html .hero-code {
+  position: absolute; right: max(-2vw, calc((100% - 1320px) / 2)); top: 50%; transform: translateY(-46%); z-index: -1;
+  font-size: clamp(180px, 30vw, 440px); font-weight: 800; line-height: 1; letter-spacing: -0.08em;
+  color: transparent; -webkit-text-stroke: 2px rgba(255, 181, 71, 0.16); pointer-events: none; user-select: none;
+  text-shadow: calc(8px * var(--vhs-k)) 0 rgba(255, 77, 61, 0.08);
+}
+
+/* Screenshots on the CRT */
+html .crt-figure { margin: 0; }
+html .crt-figure figcaption { margin-top: 12px; }
+html .crt-static { aspect-ratio: auto; }
+html .crt-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; }
+html .crt-figure .crt { transform: perspective(1600px) rotateY(calc(var(--px, 0) * -4deg)) rotateX(calc(var(--py, 0) * 3deg)); }
+
+/* How it works: four stations on a tape, a playhead running along it */
+html .tape-steps { padding-top: 10px; }
+html .tape-steps::before { top: 23px; border-top: 2px dashed var(--line-strong); }
+html .tape-steps::after {
+  content: ''; position: absolute; top: 12px; left: 0; width: 3px; height: 24px; border-radius: 2px; background: var(--rec);
+  box-shadow: 0 0 calc(16px * var(--vhs-k) + 4px) var(--rec); animation: playhead 6s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+}
+@keyframes playhead { 0% { left: 0; } 85%, 100% { left: calc(100% - 3px); } }
+html .tape-steps li { padding-top: 52px; }
+html .tape-steps li::before { top: 16px; }
+html .step-n {
+  position: absolute; right: 18px; top: 34px; font-size: clamp(56px, 6vw, 84px); font-weight: 800; line-height: 1;
+  color: transparent; -webkit-text-stroke: 1.5px var(--line-strong); pointer-events: none;
+}
+html .features .feature { position: relative; }
+html .features .feature::after {
+  content: attr(data-n); position: absolute; right: 0; top: 14px; font: 700 12px var(--mono); color: var(--faint); letter-spacing: 0.1em;
+}
+
+/* Security: each rule a track */
+html .rule-tracks { gap: 12px; }
+html .rule-tracks div { background: var(--panel); border: 1px solid var(--line); border-left-width: 4px; border-radius: 12px; padding: 14px 16px; }
+html .rule-tracks div:nth-child(n) { border-color: var(--line); }
+html .rule-tracks div:nth-child(1) { border-left-color: var(--faint); }
+html .rule-tracks div:nth-child(2) { border-left-color: var(--rec); }
+html .rule-tracks div:nth-child(3) { border-left-color: var(--amber); }
+html .rule-tracks div:nth-child(4) { border-left-color: var(--good); }
+
+/* Compare: verdicts as badges, the Rewind column lit like a recording channel */
+html .compare { border-collapse: separate; border-spacing: 0; }
+html .compare td, html .compare th { padding: 16px 14px; }
+html .compare .us, html .compare .us-head {
+  background: linear-gradient(180deg, rgba(255, 181, 71, 0.12), rgba(255, 181, 71, 0.06));
+  border-left: 1px solid rgba(255, 181, 71, 0.4); border-right: 1px solid rgba(255, 181, 71, 0.4);
+}
+html .compare .us-head { color: var(--amber); font-size: 15px; border-top: 1px solid rgba(255, 181, 71, 0.4); border-radius: 12px 12px 0 0; }
+html .compare .us-head::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--rec);
+  box-shadow: 0 0 10px var(--rec); vertical-align: 1px; }
+html .compare tbody tr:last-child .us { border-bottom: 1px solid rgba(255, 181, 71, 0.4); border-radius: 0 0 12px 12px; }
+html .compare tbody tr { transition: background 0.15s; }
+html .compare tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+html .verdict { display: inline-flex; align-items: baseline; gap: 7px; }
+html .verdict::before { flex: none; font: 700 13px var(--mono); }
+html .verdict.yes::before { content: '\2713'; color: var(--good); }
+html .verdict.no::before { content: '\2715'; color: var(--rec); }
+html .verdict.meh::before { content: '~'; color: var(--faint); }
+html .compare .us .verdict { color: var(--ink); font-weight: 700; }
+
+/* Features: each group a side of the tape */
+html .side-label {
+  display: flex; justify-content: space-between; max-width: 360px; margin: 0 0 14px; padding: 6px 12px; border-radius: 6px;
+  font-size: 12px; letter-spacing: 0.12em; color: var(--bg); background: repeating-linear-gradient(90deg, var(--amber) 0 72%, #ffc76b 72% 100%);
+}
+html .feature-list li { position: relative; padding: 18px 18px 16px; background: var(--panel); border-color: var(--line);
+  transition: border-color 0.2s, transform 0.2s; }
+html .feature-list li::after { content: attr(data-n); position: absolute; top: 14px; right: 16px; font: 700 11px var(--mono); color: var(--faint); letter-spacing: 0.1em; }
+html .feature-list li:hover { border-color: rgba(255, 181, 71, 0.55); transform: translateY(-2px); }
+html .feature-list li:hover strong { text-shadow: calc(2px * var(--vhs-k)) 0 rgba(255, 77, 61, 0.6), calc(-2px * var(--vhs-k)) 0 rgba(79, 209, 255, 0.6); }
+html .feature-list strong { padding-right: 28px; }
+
+/* Fast-forward to the next chapter */
+html .next-chapter { border-top: 1px solid var(--line); overflow: hidden; }
+html .next-link { align-items: center; gap: clamp(16px, 3vw, 32px); padding: clamp(40px, 7vw, 88px) 0; font-size: clamp(36px, 6.4vw, 88px); letter-spacing: -0.035em; }
+html .next-link .ff { font-size: 0.5em; color: var(--rec); letter-spacing: -0.2em; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+html .next-text { display: grid; gap: 6px; line-height: 1; }
+html .next-kicker { font-size: 13px; letter-spacing: 0.16em; font-weight: 700; }
+html .next-arrow { margin-left: auto; font-size: 0.7em; color: var(--faint); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.2s; }
+html .next-link:hover .ff { transform: translateX(18px); }
+html .next-link:hover .next-arrow { transform: translateX(12px); color: var(--amber); }
+
+/* Download: a numbered track */
+html .download .rewound { font-size: clamp(44px, 7vw, 84px); line-height: 0.98; letter-spacing: -0.04em; margin: 0 0 16px; }
+html .install-track { list-style: none; counter-reset: step; padding: 0; margin: 48px 0 0; position: relative; }
+html .install-track::before { content: ''; position: absolute; left: 21px; top: 8px; bottom: 8px; border-left: 2px dashed var(--line-strong); }
+html .install-track > li { counter-increment: step; position: relative; padding: 0 0 40px 72px; }
+html .install-track > li::before {
+  content: '0' counter(step); position: absolute; left: 0; top: -4px; display: grid; place-items: center; width: 44px; height: 44px;
+  border-radius: 50%; background: var(--bg); border: 2px solid var(--amber); font: 700 14px var(--mono); color: var(--amber);
+  box-shadow: 0 0 calc(18px * var(--vhs-k)) rgba(255, 181, 71, 0.35);
+}
+html .install-track h2 { font-size: clamp(24px, 3vw, 32px); margin-bottom: 10px; }
+html .install-track .crt-figure { margin-top: 18px; max-width: 520px; }
+html .install-track ol { padding-left: 20px; }
+html kbd { font: 600 0.85em var(--mono); padding: 2px 7px; border: 1px solid var(--line-strong); border-bottom-width: 3px; border-radius: 6px; background: var(--raised); color: var(--ink); }
+
+@media (max-width: 900px) {
+  html .tape-steps::after, html .step-n { display: none; }
+  html .hero-code { opacity: 0.6; }
+}
+@media (max-width: 600px) {
+  html .install-track > li { padding-left: 60px; }
+  html .next-arrow { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not(.vhs-opt-in) .tape-steps::after { animation: none; display: none; }
+}

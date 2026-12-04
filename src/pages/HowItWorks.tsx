@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { Crt } from '../components/Crt'
 import { PageHero } from '../components/PageHero'
 import { FEATURES, STEPS } from '../content'
 import { useReveal } from '../lib/motion'
@@ -14,9 +15,10 @@ export function HowItWorks() {
 
       <section className="band">
         <div className="wrap reveal">
-          <ol className="steps">
-            {STEPS.map(s => (
-              <li key={s.title}>
+          <ol className="steps tape-steps">
+            {STEPS.map((s, i) => (
+              <li key={s.title} style={{ ['--n' as string]: i }}>
+                <span className="step-n mono" aria-hidden="true">0{i + 1}</span>
                 <span className="tc mono">{s.tc}</span>
                 <h3>{s.title}</h3>
                 <p className="muted">{s.body}</p>
@@ -35,10 +37,9 @@ export function HowItWorks() {
               if the words never match, and the timeline jumps straight to that moment.
             </p>
           </div>
-          <figure className="shot">
-            <img src="/screens/real-deploy.webp" width={1440} height={900} loading="lazy"
-              alt="Search results for 'deploying my website' with the matching Vercel moment on the timeline" />
-          </figure>
+          <Crt src="/screens/real-deploy.webp" width={1440} height={900} tr="22:53:36" bl="FRI 04 DEC"
+            alt="Search results for 'deploying my website' with the matching Vercel moment on the timeline"
+            caption="The real app on our own PC: 'deploying my website' found the Vercel deploy." />
         </div>
       </section>
 
@@ -46,8 +47,8 @@ export function HowItWorks() {
         <div className="wrap reveal">
           <h2>Built for the way you remember</h2>
           <div className="features">
-            {FEATURES.map(([t, b]) => (
-              <div key={t} className="feature">
+            {FEATURES.map(([t, b], i) => (
+              <div key={t} className="feature" data-n={`0${i + 1}`}>
                 <h3>{t}</h3>
                 <p className="muted">{b}</p>
               </div>
@@ -67,8 +68,12 @@ export function NextChapter({ to, label }: { to: string; label: string }) {
     <section className="band next-chapter">
       <div className="wrap">
         <Link to={to} className="next-link">
-          <span className="mono faint">▶▶ FF</span>
-          <span>{label}</span>
+          <span className="ff mono" aria-hidden="true">▶▶</span>
+          <span className="next-text">
+            <span className="mono faint next-kicker">FAST-FORWARD</span>
+            <span>{label}</span>
+          </span>
+          <span className="next-arrow" aria-hidden="true">→</span>
         </Link>
       </div>
     </section>

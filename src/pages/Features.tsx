@@ -76,14 +76,17 @@ export function Features() {
       <PageHero chapter="SIDE A3 · FEATURES" tc="00:01:30:00" title="Everything Rewind does">
         All of it runs on your PC, and all of it is free during the beta.
       </PageHero>
-      {GROUPS.map(g => (
+      {GROUPS.map((g, gi) => (
         <section key={g.title} className="band feature-group" aria-labelledby={`fg-${g.title}`}>
           <div className="wrap reveal">
+            <p className="side-label mono" aria-hidden="true">
+              <span>SIDE {gi < 3 ? 'A' : 'B'}{(gi % 3) + 1}</span><span>{g.items.length} TRACKS</span>
+            </p>
             <h2 id={`fg-${g.title}`}>{g.title}</h2>
             <p className="lede">{g.lede}</p>
             <ul className="feature-list">
-              {g.items.map(([name, what]) => (
-                <li key={name}><strong>{name}</strong><span>{what}</span></li>
+              {g.items.map(([name, what], i) => (
+                <li key={name} data-n={String(i + 1).padStart(2, '0')}><strong>{name}</strong><span>{what}</span></li>
               ))}
             </ul>
           </div>

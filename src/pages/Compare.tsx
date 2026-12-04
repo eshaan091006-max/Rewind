@@ -16,13 +16,17 @@ export function Compare() {
           <div className="scroll">
             <table className="compare">
               <thead>
-                <tr><td /><th scope="col">Microsoft Recall</th><th scope="col">Browser history</th><th scope="col">Screenshots</th><th scope="col">Rewind</th></tr>
+                <tr><td /><th scope="col">Microsoft Recall</th><th scope="col">Browser history</th><th scope="col">Screenshots</th><th scope="col" className="us-head">Rewind</th></tr>
               </thead>
               <tbody>
                 {COMPARE.map(([feature, ...cells]) => (
                   <tr key={feature}>
                     <th scope="row">{feature}</th>
-                    {cells.map((c, i) => <td key={i} className={i === 3 ? 'us' : ''}>{c}</td>)}
+                    {cells.map((c, i) => (
+                      <td key={i} className={i === 3 ? 'us' : ''}>
+                        <span className={`verdict ${/^yes/i.test(c) ? 'yes' : /^no/i.test(c) ? 'no' : 'meh'}`}>{c}</span>
+                      </td>
+                    ))}
                   </tr>
                 ))}
               </tbody>
