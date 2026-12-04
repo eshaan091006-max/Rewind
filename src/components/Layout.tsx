@@ -59,7 +59,6 @@ export function Layout() {
         </div>
       </main>
       <footer className="footer">
-        <p>Built by Eshaan Sinha &amp; Abhinav Kumar, St. Xavier's College, Mumbai.</p>
         <p>
           <Link to="/privacy">Privacy policy</Link> · <Link to="/terms">Terms</Link>
         </p>
