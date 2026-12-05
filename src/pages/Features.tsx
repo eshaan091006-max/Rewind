@@ -69,12 +69,15 @@ const GROUPS: Group[] = [
   },
 ]
 
+/** Rewind Pro features (see the Pricing page); everything else is free. */
+const PRO = new Set(['Search by picture', 'What was said in calls', 'Daily notes'])
+
 export function Features() {
   const root = useReveal<HTMLDivElement>()
   return (
     <div className="landing" ref={root}>
       <PageHero chapter="SIDE A3 · FEATURES" tc="00:01:30:00" title="Everything Rewind does">
-        All of it runs on your PC, and all of it is free during the beta.
+        All of it runs on your PC. The few marked Pro are part of Rewind Pro; everything else is free.
       </PageHero>
       {GROUPS.map((g, gi) => (
         <section key={g.title} className="band feature-group" aria-labelledby={`fg-${g.title}`}>
@@ -86,7 +89,9 @@ export function Features() {
             <p className="lede">{g.lede}</p>
             <ul className="feature-list">
               {g.items.map(([name, what], i) => (
-                <li key={name} data-n={String(i + 1).padStart(2, '0')}><strong>{name}</strong><span>{what}</span></li>
+                <li key={name} data-n={String(i + 1).padStart(2, '0')}>
+                  <strong>{name}{PRO.has(name) && <span className="tag">Pro</span>}</strong><span>{what}</span>
+                </li>
               ))}
             </ul>
           </div>

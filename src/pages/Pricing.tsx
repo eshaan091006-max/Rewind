@@ -28,8 +28,8 @@ export function Pricing() {
                 <li>Tesseract bundled in the installer</li>
                 <li>Every monitor captured</li>
                 <li>Encrypted backup and restore</li>
-                <li>Meeting memory, search by picture, clipboard history</li>
-                <li>Daily notes and storage tiers</li>
+                <li>Clipboard history and storage tiers</li>
+                <li>Up to 90 days of history</li>
               </ul>
               <DownloadButton primary={false} />
             </div>
@@ -38,9 +38,12 @@ export function Pricing() {
               <p className={`price mono ${price ? '' : 'pending'}`}>{price ?? 'Price set by our survey'}</p>
               <p className="muted">Not on sale yet. Join the waitlist and we'll email you once, when it's ready.</p>
               <ul>
-                <li>Unlimited history <span className="tag">planned</span></li>
-                <li>A larger on-device AI model for answers <span className="tag">planned</span></li>
-                <li>Browser extension in the Chrome Web Store <span className="tag">planned</span></li>
+                <li>Meeting memory: what was said in calls, written down on your PC</li>
+                <li>Search by picture: find a screen by how it looked</li>
+                <li>Daily notes for Obsidian or Notion</li>
+                <li>A year of history</li>
+                <li>Extra highlight colours</li>
+                <li>AI studio: flash cards, meeting minutes and summaries <span className="tag">planned</span></li>
               </ul>
               {config.surveyUrl ? (
                 <a className="btn primary" href={`${config.surveyUrl}/#waitlist`}>Join the waitlist</a>

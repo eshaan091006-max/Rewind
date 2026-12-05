@@ -107,12 +107,13 @@ describe('Pricing', () => {
     expect(screen.getByText(/₹449/)).toBeInTheDocument()
   })
 
-  it('marks every Pro feature as planned', () => {
+  it('says which Pro features are built and which are still planned', () => {
     show(<Pricing />)
     const pro = document.querySelector('.plan.pro') as HTMLElement
-    const items = within(pro).getAllByRole('listitem')
-    expect(items.length).toBeGreaterThan(0)
-    for (const li of items) expect(li.textContent).toMatch(/planned/i)
+    expect(within(pro).getByText(/meeting memory/i).closest('li')?.textContent).not.toMatch(/planned/i)
+    expect(within(pro).getByText(/ai studio/i).closest('li')?.textContent).toMatch(/planned/i)
+    const free = document.querySelector('.plan:not(.pro)') as HTMLElement
+    expect(within(free).queryByText(/meeting memory/i)).toBeNull()
   })
 
   it('lists the features that shipped in 0.3 as free, not planned', () => {
