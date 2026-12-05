@@ -31,8 +31,10 @@ export function Download() {
       <li>
       <h2>Install</h2>
       <p className="muted">
-        Follow the installer. It installs for your user only, so it doesn't need admin rights. Tick "Start Rewind
-        when I sign in" if you want it running in the background every day.
+        Rewind Setup opens: press <strong>Install</strong>. Prefer to choose? <strong>Options</strong> lets you pick
+        the folder, whether Rewind starts when you sign in, and a desktop shortcut. It installs for your user only,
+        so it never asks for admin rights, and it takes under a minute. Already have Rewind? The same file updates it
+        and keeps your history.
       </p>
       </li>
 
@@ -50,8 +52,8 @@ export function Download() {
 
       <h2>Uninstall</h2>
       <p className="muted">
-        Windows Settings → Apps → Installed apps → Rewind → Uninstall. The uninstaller asks whether to delete your
-        saved history too.
+        Windows Settings → Apps → Installed apps → Rewind → Uninstall. Rewind's uninstaller keeps your saved history
+        unless you switch off "Keep my history".
       </p>
 
       <p className="muted">Questions or problems? See the <Link to="/security#how-we-tested">testing notes</Link> or the <Link to="/privacy">privacy policy</Link>.</p>
