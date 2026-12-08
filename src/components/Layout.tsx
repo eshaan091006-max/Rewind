@@ -3,6 +3,9 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import '../pages/landing.css'
 import '../pages/crazy.css'
 import '../pages/chapters.css'
+import '../pages/intro.css'
+import { Intro } from './Intro'
+import { REPLAY } from '../lib/intro'
 import { config } from '../config'
 import { Mark } from './Mark'
 import { ScrollDeck } from './ScrollDeck'
@@ -34,7 +37,7 @@ export function Layout() {
   return (
     <div className={`shell ${open ? 'menu-open' : ''}`}>
       <header className="topbar">
-        <Link to="/" className="brand" aria-label="Rewind home">
+        <Link to="/" className="brand" aria-label="Rewind home" onClick={() => { if (pathname === '/') window.dispatchEvent(new Event(REPLAY)) }}>
           <Mark size={26} />
           <span>Rewind</span>
         </Link>
@@ -64,6 +67,7 @@ export function Layout() {
           <Link to="/privacy">Privacy policy</Link> · <Link to="/terms">Terms</Link>
         </p>
       </footer>
+      <Intro path={pathname} />
       <ScrollDeck />
       <TrackingKnob />
     </div>

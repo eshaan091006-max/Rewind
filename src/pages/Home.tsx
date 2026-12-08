@@ -10,6 +10,46 @@ import { config } from '../config'
 import { TICKER } from '../content'
 import { reducedMotion, useReveal } from '../lib/motion'
 
+/** The pointer drives the tape: moving fast splits the headline into red and cyan (more speed,
+ * more split), and an amber spotlight follows it across the hero. */
+function useTapeSpeed<T extends HTMLElement>() {
+  const ref = useRef<T>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || reducedMotion()) return
+    let chroma = 0
+    let last: { x: number; y: number; t: number } | null = null
+    let raf = 0
+    const settle = () => {
+      chroma *= 0.88
+      el.style.setProperty('--chroma', chroma.toFixed(2))
+      raf = chroma > 0.05 ? requestAnimationFrame(settle) : 0
+    }
+    const move = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect()
+      el.style.setProperty('--mx', `${e.clientX - r.left}px`)
+      el.style.setProperty('--my', `${e.clientY - r.top}px`)
+      el.style.setProperty('--lit', '1')
+      const now = performance.now()
+      if (last) {
+        const speed = Math.hypot(e.clientX - last.x, e.clientY - last.y) / Math.max(8, now - last.t)
+        chroma = Math.min(9, Math.max(chroma, speed * 3.2))
+        if (!raf) raf = requestAnimationFrame(settle)
+      }
+      last = { x: e.clientX, y: e.clientY, t: now }
+    }
+    const leave = () => { last = null; el.style.setProperty('--lit', '0') }
+    el.addEventListener('pointermove', move)
+    el.addEventListener('pointerleave', leave)
+    return () => {
+      cancelAnimationFrame(raf)
+      el.removeEventListener('pointermove', move)
+      el.removeEventListener('pointerleave', leave)
+    }
+  }, [])
+  return ref
+}
+
 const CHAPTERS = [
   { n: 'A1', to: '/how-it-works', title: 'How it works', body: 'Capture, read, hide secrets, search. Four steps, all on your laptop.', img: '/screens/real-deploy.webp' },
   { n: 'A2', to: '/security', title: 'Security', body: 'What is never captured, what is blacked out, and how we tested it.', img: '/screens/real-vercel.webp' },
@@ -73,9 +113,10 @@ function GiantType({ text }: { text: string }) {
 
 export function Home() {
   const root = useReveal<HTMLDivElement>()
+  const hero = useTapeSpeed<HTMLElement>()
   return (
     <div className="landing" ref={root}>
-      <section className="hero hero-x">
+      <section className="hero hero-x" ref={hero}>
         <TapeNoise />
         <div className="hero-copy">
           <p className="rec mono"><span className="rec-dot" aria-hidden="true" /> REC <Reels size={34} /> <span className="faint">SP · 00:00:00:00</span></p>
