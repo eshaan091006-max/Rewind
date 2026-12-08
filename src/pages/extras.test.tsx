@@ -46,6 +46,14 @@ describe('Home extras', () => {
     fireEvent.click(screen.getByRole('button', { name: /insert the tape/i }))
     expect(screen.getByRole('button', { name: /eject/i })).toBeInTheDocument()
   })
+
+  it('keeps the player on screen after the tape goes in', () => {
+    at('/')
+    const player = document.querySelector('.reel-x video')!.closest('.reveal')!
+    expect(player).toHaveClass('in')
+    fireEvent.click(screen.getByRole('button', { name: /insert the tape/i }))
+    expect(document.querySelector('.reel-x video')!.closest('.reveal')).toHaveClass('in')
+  })
 })
 
 describe('Try it page', () => {

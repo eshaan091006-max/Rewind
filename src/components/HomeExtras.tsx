@@ -65,7 +65,10 @@ export function ReelDeck() {
               : <button type="button" className="btn" onClick={eject}>{'⏏'} Eject</button>}
           </div>
         </div>
-        <div className={`vcr is-${state} reveal`}>
+        {/* The fade-in lives on a wrapper: React rewrites the player's own class on every state
+            change, which would wipe the `in` class the scroll observer adds and hide the player. */}
+        <div className="reveal">
+        <div className={`vcr is-${state}`}>
           <div className="vcr-cassette" aria-hidden="true">
             <span className="vcr-label mono">REWIND · SP · 0:27</span>
             <span className="vcr-window"><Reels size={34} speed={state === 'playing' ? 1.4 : 0} /></span>
@@ -80,6 +83,7 @@ export function ReelDeck() {
             <span className="vcr-slot" />
             <span className="vcr-led mono">{state === 'out' ? 'NO TAPE' : state === 'loading' ? 'LOADING' : state === 'playing' ? 'PLAY' : 'PAUSE'}</span>
           </div>
+        </div>
         </div>
       </div>
     </section>
