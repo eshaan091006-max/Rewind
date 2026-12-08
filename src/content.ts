@@ -50,16 +50,18 @@ export const NUMBERS = [
 
 /** The release on GitHub. Update with each release (the checksum is the published .sha256). */
 export const RELEASE = {
-  version: '0.4.0',
-  date: '5 December 2026',
-  file: 'Rewind-Setup-0.4.0.exe',
+  version: '0.4.1',
+  date: '8 December 2026',
+  file: 'Rewind-Setup-0.4.1.exe',
   sizeMb: 231,
-  sha256: '2325dd1872fd2b876bc06ae0cfc007028357300573c34f6ba0901b64c26f2e9c',
+  sha256: 'f7c5a103536bc9a54a65841a0894b801525ec5a9a951d9fae4f7e818e99fb218',
   page: 'https://github.com/eshaan091006-max/Rewind/releases',
 }
 
 export const CHANGELOG: { version: string; date: string; items: string[]; next?: boolean }[] = [
-  { version: '0.4.1', date: 'In testing', next: true, items: [
+  { version: '0.4.1', date: '8 Dec 2026', items: [
+    'Choose what to record: everything, only the apps you pick, or one window, even while it is behind others',
+    'Theme, colour, text size and language change straight away, without a restart',
     'Pauses itself before the disk fills up, keeps a daily encrypted backup of your history, and repairs a damaged one on start',
     'Games and videos are saved at most once a minute, and a size cap (10 GB by default) keeps history from filling your disk',
     'Far fewer wrong black boxes on photos, games, version numbers and links, and keys inside links are now hidden',
