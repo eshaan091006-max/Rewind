@@ -150,10 +150,11 @@ html.intro-lock, html.intro-lock body { overflow: hidden; }
     calc(var(--chroma, 0) * 1px) 0 rgba(255, 77, 61, calc(min(1, var(--chroma, 0) / 3) * 0.8)),
     calc(var(--chroma, 0) * -1px) 0 rgba(79, 209, 255, calc(min(1, var(--chroma, 0) / 3) * 0.75));
 }
-/* An amber spotlight follows the pointer across the hero. */
+/* An amber spotlight follows the pointer across the hero. Its box overhangs the hero by 20vw and
+   120px, so the pointer position (measured from the hero) is shifted by the same amounts. */
 html .hero.hero-x::before {
-  content: ''; position: absolute; inset: -10% -20vw; z-index: -1; pointer-events: none;
-  background: radial-gradient(520px circle at var(--mx, 30%) var(--my, 40%), rgba(255, 181, 71, calc(0.16 * var(--vhs-k))), transparent 65%);
+  content: ''; position: absolute; inset: -120px -20vw; z-index: -1; pointer-events: none;
+  background: radial-gradient(520px circle at calc(var(--mx, 30vw) + 20vw) calc(var(--my, 40vh) + 120px), rgba(255, 181, 71, calc(0.16 * var(--vhs-k))), transparent 65%);
   transition: opacity 0.4s; opacity: var(--lit, 0);
 }
 

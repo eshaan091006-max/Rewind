@@ -92,6 +92,7 @@ export function EasterEggs() {
  * (not touch), only with effects on; text boxes and buttons keep their normal cursor. */
 export function PlayheadCursor({ area }: { area: React.RefObject<HTMLElement | null> }) {
   const head = useRef<HTMLDivElement>(null)
+  const layer = useRef<HTMLDivElement>(null)
   const trail = useRef<HTMLDivElement[]>([])
   useEffect(() => {
     const el = area.current
@@ -101,9 +102,17 @@ export function PlayheadCursor({ area }: { area: React.RefObject<HTMLElement | n
     let target = { x: -100, y: -100 }
     let raf = 0
     let inside = false
+    // The layer is fixed, but an animated page wrapper can become its frame: draw relative to the layer.
+    const place = () => {
+      const o = layer.current?.getBoundingClientRect() ?? { left: 0, top: 0 }
+      const at = { x: target.x - o.left, y: target.y - o.top }
+      if (head.current) head.current.style.transform = `translate(${at.x}px, ${at.y}px)`
+      return at
+    }
     const loop = () => {
+      const at = place()
       // Each ghost follows the one in front of it, so the trail stretches out when you move fast.
-      let lead = target
+      let lead = at
       pts.forEach((p, i) => {
         p.x += (lead.x - p.x) * 0.45
         p.y += (lead.y - p.y) * 0.45
@@ -115,9 +124,9 @@ export function PlayheadCursor({ area }: { area: React.RefObject<HTMLElement | n
     }
     const move = (e: PointerEvent) => {
       target = { x: e.clientX, y: e.clientY }
+      place()
       const overControl = !!(e.target as HTMLElement).closest?.('a, button, input, textarea, select, label, [role="button"]')
       el.classList.toggle('playhead-off', overControl)
-      if (head.current) head.current.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`
       if (!inside) { inside = true; el.classList.add('playhead-on'); raf = requestAnimationFrame(loop) }
     }
     const leave = () => { inside = false; el.classList.remove('playhead-on') }
@@ -131,11 +140,11 @@ export function PlayheadCursor({ area }: { area: React.RefObject<HTMLElement | n
     }
   }, [area])
   return (
-    <div className="playhead-layer" aria-hidden="true">
+    <div className="playhead-layer" aria-hidden="true" ref={layer}>
       {Array.from({ length: 6 }, (_, i) => (
-        <div key={i} className="playhead ghost" style={{ ['--g' as string]: i }} ref={el => { if (el) trail.current[i] = el }} />
+        <div key={i} className="ph-cursor ghost" style={{ ['--g' as string]: i }} ref={el => { if (el) trail.current[i] = el }} />
       ))}
-      <div className="playhead" ref={head}><span /></div>
+      <div className="ph-cursor" ref={head}><span /></div>
     </div>
   )
 }
