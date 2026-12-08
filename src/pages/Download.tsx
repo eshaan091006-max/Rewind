@@ -3,6 +3,7 @@ import { Crt } from '../components/Crt'
 import { DownloadButton } from '../components/DownloadButton'
 import { RewoundText } from '../components/RewoundText'
 import { Reels } from '../components/Reels'
+import { Changelog, ReleaseCard } from '../components/Release'
 
 export function Download() {
   return (
@@ -14,6 +15,7 @@ export function Download() {
         <DownloadButton />
       </div>
       <p className="faint small">Windows 10 or 11, 64-bit, 8 GB RAM. No graphics card or AI chip needed.</p>
+      <ReleaseCard />
 
       <ol className="install-track">
       <li>
@@ -56,7 +58,9 @@ export function Download() {
         unless you switch off "Keep my history".
       </p>
 
-      <p className="muted">Questions or problems? See the <Link to="/security#how-we-tested">testing notes</Link> or the <Link to="/privacy">privacy policy</Link>.</p>
+      <Changelog />
+
+      <p className="muted">Questions or problems? Try the <Link to="/faq">FAQ</Link>, the <Link to="/security#how-we-tested">testing notes</Link> or the <Link to="/privacy">privacy policy</Link>.</p>
     </section>
   )
 }

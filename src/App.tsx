@@ -1,6 +1,8 @@
 import { Link, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { Download } from './pages/Download'
+import { Faq } from './pages/Faq'
+import { Try } from './pages/Try'
 import { Compare } from './pages/Compare'
 import { Home } from './pages/Home'
 import { Features } from './pages/Features'
@@ -30,6 +32,8 @@ export function AppRoutes() {
         <Route path="compare" element={<Compare />} />
         <Route path="pricing" element={<Pricing />} />
         <Route path="download" element={<Download />} />
+        <Route path="try" element={<Try />} />
+        <Route path="faq" element={<Faq />} />
         <Route path="privacy" element={<Privacy />} />
         <Route path="terms" element={<Terms />} />
         <Route path="*" element={<NotFound />} />

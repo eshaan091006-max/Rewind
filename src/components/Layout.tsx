@@ -4,17 +4,20 @@ import '../pages/landing.css'
 import '../pages/crazy.css'
 import '../pages/chapters.css'
 import '../pages/intro.css'
+import '../pages/extras.css'
 import { Intro } from './Intro'
 import { REPLAY } from '../lib/intro'
 import { config } from '../config'
 import { Mark } from './Mark'
 import { ScrollDeck } from './ScrollDeck'
+import { EasterEggs, SoundToggle } from './Extras'
 import { TrackingKnob } from './TrackingKnob'
 import { useVhs } from '../lib/vhs'
 
 const PAGES: [string, string][] = [
   ['/how-it-works', 'How it works'],
   ['/features', 'Features'],
+  ['/try', 'Try it'],
   ['/security', 'Security'],
   ['/compare', 'Compare'],
   ['/pricing', 'Pricing'],
@@ -64,12 +67,15 @@ export function Layout() {
       </main>
       <footer className="footer">
         <p>
-          <Link to="/privacy">Privacy policy</Link> · <Link to="/terms">Terms</Link>
+          <Link to="/faq">FAQ</Link> · <Link to="/privacy">Privacy policy</Link> · <Link to="/terms">Terms</Link>
         </p>
+        <p className="mono footer-psst">psst: type <kbd>rewind</kbd> anywhere</p>
       </footer>
       <Intro path={pathname} />
       <ScrollDeck />
       <TrackingKnob />
+      <SoundToggle />
+      <EasterEggs />
     </div>
   )
 }

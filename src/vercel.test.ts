@@ -16,3 +16,12 @@ it('sends security headers: no framing, no sniffing, and only our own scripts an
   expect(headers['Content-Security-Policy']).toContain("font-src 'self'")
   expect(headers['Content-Security-Policy']).not.toContain('googleapis')
 })
+
+it('lets the Try it page run its WebAssembly reader, but never allows eval or a CDN', () => {
+  const v = JSON.parse(readFileSync('vercel.json', 'utf8'))
+  const csp: string = v.headers[0].headers.find((h: { key: string }) => h.key === 'Content-Security-Policy').value
+  expect(csp).toContain("script-src 'self' 'wasm-unsafe-eval';")
+  expect(csp).not.toContain("'unsafe-eval'")
+  const hosts = (csp.match(/(https?|wss):\/\/[^\s;]+/g) ?? []).filter(h => !h.endsWith('.supabase.co'))
+  expect(hosts).toEqual([])   // the reader is self-hosted: the only outside host is the survey's database
+})

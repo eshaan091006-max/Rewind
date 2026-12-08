@@ -25,3 +25,6 @@ dist-ssr
 node_modules/
 dist/
 .env.local
+
+# Copied from node_modules by vite.config.ts (selfHostOcr)
+public/ocr/*.js

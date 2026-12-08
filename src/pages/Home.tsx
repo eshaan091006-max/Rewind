@@ -2,6 +2,8 @@ import { Fragment, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { DownloadButton } from '../components/DownloadButton'
 import { HeroDemo } from '../components/HeroDemo'
+import { PlayheadCursor } from '../components/Extras'
+import { Numbers, Quotes, ReelDeck } from '../components/HomeExtras'
 import { Redactor } from '../components/Redactor'
 import { Reels } from '../components/Reels'
 import { RewindDay } from '../components/RewindDay'
@@ -118,6 +120,7 @@ export function Home() {
     <div className="landing" ref={root}>
       <section className="hero hero-x" ref={hero}>
         <TapeNoise />
+        <PlayheadCursor area={hero} />
         <div className="hero-copy">
           <p className="rec mono"><span className="rec-dot" aria-hidden="true" /> REC <Reels size={34} /> <span className="faint">SP · 00:00:00:00</span></p>
           <RewoundHeadline />
@@ -152,6 +155,8 @@ export function Home() {
 
       <RewindDay />
 
+      <Numbers />
+
       <section className="band privacy-x">
         <div className="wrap privacy-x-grid">
           <div className="reveal">
@@ -161,17 +166,24 @@ export function Home() {
               OTPs, card numbers, passwords and keys are found and covered on your laptop, before a single
               pixel is written. Private windows, banking sites and password managers are never captured at all.
             </p>
-            <Link className="btn" to="/security">What's never captured</Link>
+            <div className="cta">
+              <Link className="btn primary" to="/try">{'▶'} Try it on your own screenshot</Link>
+              <Link className="btn" to="/security">What's never captured</Link>
+            </div>
           </div>
           <div className="reveal"><Redactor /></div>
         </div>
       </section>
+
+      <ReelDeck />
 
       <div className="ticker" aria-hidden="true">
         <div className="ticker-row mono">
           {[...TICKER, ...TICKER].map((t, i) => <span key={i}>{'◀◀'} {t}</span>)}
         </div>
       </div>
+
+      <Quotes />
 
       <section className="band">
         <div className="wrap reveal">

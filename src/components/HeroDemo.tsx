@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { EXAMPLES, findMoment, MOMENTS } from '../lib/demo'
 import type { Moment } from '../lib/demo'
 import { reducedMotion } from '../lib/motion'
+import { play } from '../lib/sound'
 import { VhsScreen } from './VhsScreen'
 
 /** The hero's working demo: describe something, and the monitor rewinds the demo tape to it.
@@ -60,6 +61,7 @@ export function HeroDemo({ autoplay = true }: { autoplay?: boolean }) {
   const submit = (e: FormEvent) => {
     e.preventDefault()
     touched.current = true
+    play('whirr', 0.9)
     search(query)
   }
 

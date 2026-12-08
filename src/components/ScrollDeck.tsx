@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { reducedMotion } from '../lib/motion'
+import { play } from '../lib/sound'
 
 const pad = (n: number) => String(Math.floor(n)).padStart(2, '0')
 
@@ -31,7 +32,15 @@ export function ScrollDeck({ length = 180 }: { length?: number }) {
     }
   }, [length])
 
+  // The "type rewind" easter egg plays the page back too.
+  useEffect(() => {
+    const on = () => rewind()
+    addEventListener('rewind-page', on)
+    return () => removeEventListener('rewind-page', on)
+  })
+
   function rewind() {
+    play('whirr', 0.9)
     if (reducedMotion()) return scrollTo({ top: 0 })
     setRewinding(true)
     document.documentElement.classList.add('rewinding')

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { DownloadButton } from '../components/DownloadButton'
 import { PageHero } from '../components/PageHero'
 import { config } from '../config'
@@ -62,13 +63,14 @@ export function Pricing() {
         <div className="wrap narrow-wrap reveal">
           <h2>Questions</h2>
           <div className="faq">
-            {FAQ.map(([q, a]) => (
+            {FAQ.filter(([q]) => /upload|cost|computers|update|uninstall/i.test(q)).map(([q, a]) => (
               <details key={q}>
                 <summary>{q}</summary>
                 <p className="muted">{a}</p>
               </details>
             ))}
           </div>
+          <p><Link to="/faq">All questions →</Link></p>
         </div>
       </section>
 

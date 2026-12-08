@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { vhsLevel } from '../lib/vhs'
 import { reducedMotion } from '../lib/motion'
+import { play } from '../lib/sound'
 import { OUT_MS, REPLAY, SEEN, shouldPlay, TIMELINE, type Phase } from '../lib/intro'
 
 /** The tape loading in: CRT power-on, snow with a rewinding counter, the logo building itself,
@@ -121,6 +122,15 @@ export function Intro({ path }: { path: string }) {
     return clear
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [run])
+
+  // With sound on: the cassette goes in, the tape winds, the logo slams and beeps.
+  useEffect(() => {
+    if (phase === 'power') play('clunk')
+    if (phase === 'snow') play('whirr', 1.15)
+    if (phase !== 'logo') return
+    const t = [window.setTimeout(() => play('slam'), 500), window.setTimeout(() => play('beep'), 880)]
+    return () => t.forEach(clearTimeout)
+  }, [phase])
 
   // The page waits underneath (hero animations paused) until the tape has loaded.
   useEffect(() => {

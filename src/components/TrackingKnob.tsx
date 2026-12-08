@@ -1,9 +1,10 @@
 import { LEVELS, setVhsLevel, useVhs } from '../lib/vhs'
+import { play } from '../lib/sound'
 
 /** A VCR tracking dial in the corner: click to turn the VHS effects off, low, mid or max. */
 export function TrackingKnob() {
   const level = useVhs()
-  const next = () => setVhsLevel((level + 1) % LEVELS.length)
+  const next = () => { play('click'); setVhsLevel((level + 1) % LEVELS.length) }
   return (
     <button type="button" className="knob" onClick={next} aria-label={`VHS effects: ${LEVELS[level]}. Click to change.`}
       title="Tracking: how strong the VHS effects are">
