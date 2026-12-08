@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 /** True when motion should be calm: the system asks for reduced motion, unless the visitor has
  * turned the tracking knob up themselves (an explicit choice wins over the system default), or
@@ -52,4 +52,17 @@ export function useSeen<T extends HTMLElement>(): [React.RefObject<T | null>, bo
     return () => io.disconnect()
   }, [seen])
   return [ref, seen]
+}
+
+/** Whether a media query matches right now, following changes (false where matchMedia is missing). */
+export function useMedia(query: string): boolean {
+  return useSyncExternalStore(
+    cb => {
+      const m = window.matchMedia?.(query)
+      m?.addEventListener?.('change', cb)
+      return () => m?.removeEventListener?.('change', cb)
+    },
+    () => !!window.matchMedia?.(query).matches,
+    () => false,
+  )
 }

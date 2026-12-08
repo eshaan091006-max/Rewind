@@ -13,6 +13,9 @@ import { ScrollDeck } from './ScrollDeck'
 import { EasterEggs, SoundToggle } from './Extras'
 import { TrackingKnob } from './TrackingKnob'
 import { useVhs } from '../lib/vhs'
+import { useMedia } from '../lib/motion'
+
+const PHONE = '(max-width: 600px)'
 
 const PAGES: [string, string][] = [
   ['/how-it-works', 'How it works'],
@@ -29,6 +32,7 @@ export function Layout() {
   const { pathname, hash } = useLocation()
   // Turning the effects on or off restarts the page's animations under the new setting.
   const moving = useVhs() > 0
+  const phone = useMedia(PHONE)
 
   // A new page starts at the top, or at its #section; the menu closes behind you.
   useEffect(() => {
@@ -58,6 +62,13 @@ export function Layout() {
               Survey ↗
             </a>
           )}
+          {/* On phones the two corner buttons live here instead, so they never sit on top of the page. */}
+          {phone && (
+            <div className="menu-controls">
+              <TrackingKnob />
+              <SoundToggle />
+            </div>
+          )}
         </nav>
       </header>
       <main>
@@ -73,8 +84,12 @@ export function Layout() {
       </footer>
       <Intro path={pathname} />
       <ScrollDeck />
-      <TrackingKnob />
-      <SoundToggle />
+      {!phone && (
+        <>
+          <TrackingKnob />
+          <SoundToggle />
+        </>
+      )}
       <EasterEggs />
     </div>
   )

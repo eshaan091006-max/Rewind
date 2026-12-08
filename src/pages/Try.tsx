@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Reels } from '../components/Reels'
 import { RewoundText } from '../components/RewoundText'
-import { findingBox, findSecrets, KIND_LABEL, type Finding, type Kind, type Line } from '../lib/guard'
+import { findingBox, findSecrets, KIND_LABEL, type Box, type Finding, type Kind, type Line } from '../lib/guard'
+import { reducedMotion } from '../lib/motion'
 import { play } from '../lib/sound'
 
 /** The privacy guard, run on a screenshot in this browser tab. Nothing is uploaded. */
@@ -10,9 +11,10 @@ import { play } from '../lib/sound'
 type Stage =
   | { kind: 'idle' }
   | { kind: 'working'; label: string; p: number }
-  | { kind: 'done'; findings: Finding[]; words: number; seconds: number }
+  | { kind: 'done'; findings: Finding[]; boxes: { kind: Kind; box: Box }[]; size: [number, number]; words: number; seconds: number }
   | { kind: 'error'; message: string }
 
+const REST = 20          // where the divider settles: most of the picture shows what Rewind saves
 const MAX_SIDE = 2200   // bigger screenshots are scaled down first: faster, and plenty for reading
 
 // A made-up chat, drawn on the page: three secrets and three look-alikes that must survive.
@@ -65,10 +67,26 @@ function toCanvas(img: CanvasImageSource & { width: number; height: number }): H
   return c
 }
 
+/** Sweep the divider from the right edge to `end`, like a tape head, so the blacked-out version is
+ * what you see first. A timer makes sure it lands even in a background tab. */
+function wipeTo(end: number, setCut: (n: number) => void, frame: { current: number }) {
+  if (reducedMotion()) return setCut(end)
+  const start = performance.now()
+  const step = (now: number) => {
+    const p = Math.min(1, (now - start) / 900)
+    setCut(100 - (100 - end) * (1 - Math.pow(1 - p, 3)))
+    if (p < 1) frame.current = requestAnimationFrame(step)
+  }
+  frame.current = requestAnimationFrame(step)
+  setTimeout(() => { cancelAnimationFrame(frame.current); setCut(end) }, 950)
+}
+
 export function Try() {
   const [stage, setStage] = useState<Stage>({ kind: 'idle' })
   const [cut, setCut] = useState(50)
   const [drag, setDrag] = useState(false)
+  const [outline, setOutline] = useState(false)
+  const sweep = useRef(0)
   const before = useRef<HTMLCanvasElement>(null)
   const after = useRef<HTMLCanvasElement>(null)
   const file = useRef<HTMLInputElement>(null)
@@ -80,7 +98,9 @@ export function Try() {
     const a = after.current
     if (!b || !a) return
     for (const c of [b, a]) { c.width = source.width; c.height = source.height; c.getContext('2d')!.drawImage(source, 0, 0) }
-    setCut(50)
+    cancelAnimationFrame(sweep.current)
+    setCut(100)
+    setOutline(false)
     setStage({ kind: 'working', label: 'Loading the reader', p: 0 })
     const started = performance.now()
     try {
@@ -89,16 +109,20 @@ export function Try() {
       const findings = findSecrets(lines)
       const g = a.getContext('2d')!
       g.fillStyle = '#000'
-      for (const f of findings) {
-        const box = findingBox(lines, f)
-        g.fillRect(box.x0, box.y0, box.x1 - box.x0, box.y1 - box.y0)
-      }
+      const boxes = findings.map(f => ({ kind: f.kind, box: findingBox(lines, f) }))
+      for (const { box } of boxes) g.fillRect(box.x0, box.y0, box.x1 - box.x0, box.y1 - box.y0)
       play(findings.length ? 'slam' : 'beep')
-      setStage({ kind: 'done', findings, words: lines.reduce((n, l) => n + l.words.length, 0), seconds: (performance.now() - started) / 1000 })
+      setStage({
+        kind: 'done', findings, boxes, size: [source.width, source.height],
+        words: lines.reduce((n, l) => n + l.words.length, 0), seconds: (performance.now() - started) / 1000,
+      })
+      wipeTo(REST, setCut, sweep)
     } catch (e) {
       setStage({ kind: 'error', message: e instanceof Error ? e.message : String(e) })
     }
   }, [busy])
+
+  useEffect(() => () => cancelAnimationFrame(sweep.current), [])
 
   const openFile = useCallback((f: File | null | undefined) => {
     if (!f || !f.type.startsWith('image/')) return
@@ -142,7 +166,11 @@ export function Try() {
           <button type="button" className="btn" disabled={busy} onClick={() => file.current?.click()}>Choose a screenshot</button>
           <input ref={file} type="file" accept="image/*" hidden onChange={e => { openFile(e.target.files?.[0]); e.target.value = '' }} />
         </div>
-        <p className="faint small">…or drop an image here, or press <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> and paste it with <kbd>Ctrl</kbd> + <kbd>V</kbd>. The reader (about 6 MB) loads the first time.</p>
+        <p className="faint small">
+          <span className="hint-pointer">…or drop an image here, or press <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> and paste it with <kbd>Ctrl</kbd> + <kbd>V</kbd>. </span>
+          <span className="hint-touch">Pick a screenshot from your photos. </span>
+          The reader (about 6 MB) loads the first time.
+        </p>
       </div>
 
       <div className={`try-stage ${shown ? 'on' : ''}`} hidden={!shown}>
@@ -153,7 +181,7 @@ export function Try() {
           </div>
         )}
         {stage.kind === 'error' && <p className="try-error" role="alert">Couldn't read that: {stage.message}</p>}
-        <div className="try-wipe" style={{ ['--cut' as string]: `${cut}%` }}>
+        <div className={`try-wipe ${busy ? 'reading' : ''} ${outline ? 'outlined' : ''}`} style={{ ['--cut' as string]: `${cut}%` }}>
           <canvas ref={before} className="try-before" aria-label="Your screenshot" />
           <canvas ref={after} className="try-after" aria-label="What Rewind would save" />
           {stage.kind === 'done' && (
@@ -161,6 +189,16 @@ export function Try() {
               <span className="try-tag mono left" aria-hidden="true">WHAT YOU SEE</span>
               <span className="try-tag mono right" aria-hidden="true">WHAT REWIND SAVES</span>
               <span className="try-handle" aria-hidden="true" />
+              {outline && (
+                <span className="try-marks" aria-hidden="true">
+                  {stage.boxes.map(({ kind, box }, i) => (
+                    <span key={i} className="try-mark" style={{
+                      left: `${(box.x0 / stage.size[0]) * 100}%`, top: `${(box.y0 / stage.size[1]) * 100}%`,
+                      width: `${((box.x1 - box.x0) / stage.size[0]) * 100}%`, height: `${((box.y1 - box.y0) / stage.size[1]) * 100}%`,
+                    }}><span className="mono">{KIND_LABEL[kind]}</span></span>
+                  ))}
+                </span>
+              )}
               <input type="range" min={0} max={100} value={cut} onChange={e => setCut(Number(e.target.value))}
                 aria-label="Drag to compare your screenshot with what Rewind would save" />
             </>
@@ -176,6 +214,11 @@ export function Try() {
                 </ul>
               </>
             ) : <p className="try-found">Nothing secret found on this one.</p>}
+            {stage.findings.length > 0 && (
+              <button type="button" className="btn small" aria-pressed={outline} onClick={() => setOutline(o => !o)}>
+                {outline ? 'Hide the outlines' : 'Show what got hidden'}
+              </button>
+            )}
             <p className="faint small">Read {stage.words} words in {stage.seconds.toFixed(1)} s, in this tab. Drag the line to compare.</p>
           </div>
         )}

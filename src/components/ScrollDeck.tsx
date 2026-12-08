@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { reducedMotion } from '../lib/motion'
 import { play } from '../lib/sound'
+
+interface Mark { label: string; at: number; el: HTMLElement }
 
 const pad = (n: number) => String(Math.floor(n)).padStart(2, '0')
 
@@ -10,6 +13,33 @@ export function ScrollDeck({ length = 180 }: { length?: number }) {
   const head = useRef<HTMLSpanElement>(null)
   const tc = useRef<HTMLSpanElement>(null)
   const [rewinding, setRewinding] = useState(false)
+  const [marks, setMarks] = useState<Mark[]>([])
+  const { pathname } = useLocation()
+
+  // Chapter marks: every section tagged data-chapter gets a notch on the track you can jump to.
+  useEffect(() => {
+    let raf = 0
+    const measure = () => {
+      raf = 0
+      const max = document.documentElement.scrollHeight - innerHeight
+      const els = [...document.querySelectorAll<HTMLElement>('main [data-chapter]')]
+      setMarks(max > 0 ? els.map(el => ({
+        label: el.dataset.chapter ?? '',
+        at: Math.min(1, Math.max(0, (el.getBoundingClientRect().top + scrollY) / max)),
+        el,
+      })) : [])
+    }
+    const later = () => { if (!raf) raf = requestAnimationFrame(measure) }
+    const settle = setTimeout(measure, 700)   // after the page's cut-in animation
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(later)
+    ro?.observe(document.body)
+    return () => { clearTimeout(settle); cancelAnimationFrame(raf); ro?.disconnect() }
+  }, [pathname])
+
+  const jump = (m: Mark) => {
+    play('click')
+    m.el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' })
+  }
 
   useEffect(() => {
     let raf = 0
@@ -56,7 +86,13 @@ export function ScrollDeck({ length = 180 }: { length?: number }) {
       <button type="button" className={`rw mono ${rewinding ? 'on' : ''}`} onClick={rewind} aria-label="Rewind to the top">
         ◀◀ REW
       </button>
-      <div className="track" aria-hidden="true"><span className="head" ref={head} /></div>
+      <div className="track">
+        <span className="head" ref={head} aria-hidden="true" />
+        {marks.map(m => (
+          <button key={m.label} type="button" className="mark" style={{ left: `${m.at * 100}%` }}
+            onClick={() => jump(m)} aria-label={`Jump to ${m.label}`} title={m.label} />
+        ))}
+      </div>
       <span className="tc mono" ref={tc} aria-hidden="true">00:00:00:00</span>
     </div>
   )

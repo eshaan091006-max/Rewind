@@ -56,7 +56,7 @@ export function RewindDay() {
   const passed = FOUND.filter(f => f.at >= now)
   const current = passed[passed.length - 1]
   return (
-    <section className="rday" ref={section} aria-labelledby="rday-title">
+    <section className="rday" ref={section} aria-labelledby="rday-title" data-chapter="Your day">
       <div className="rday-pin">
         <div className="wrap">
           <p className="chapter mono"><span className="rec-dot" aria-hidden="true" /> A MADE-UP TUESDAY, PLAYED BACKWARDS</p>

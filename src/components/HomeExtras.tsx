@@ -8,7 +8,7 @@ import { Reels } from './Reels'
 /** The evaluation's headline numbers, spinning up as they scroll into view. */
 export function Numbers() {
   return (
-    <section className="band numbers-x" aria-labelledby="numbers-h">
+    <section className="band numbers-x" aria-labelledby="numbers-h" data-chapter="Numbers">
       <div className="wrap">
         <p className="chapter mono reveal"><span className="rec-dot" aria-hidden="true" /> MEASURED, NOT PROMISED</p>
         <h2 id="numbers-h" className="reveal">The numbers from our tests.</h2>
@@ -53,7 +53,7 @@ export function ReelDeck() {
     play('clunk')
   }
   return (
-    <section className="band reel-x" aria-labelledby="reel-h">
+    <section className="band reel-x" aria-labelledby="reel-h" data-chapter="Reel">
       <div className="wrap reel-grid">
         <div className="reveal">
           <p className="chapter mono"><span className="rec-dot" aria-hidden="true" /> THE 27-SECOND TAPE</p>

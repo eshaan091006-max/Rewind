@@ -12,8 +12,16 @@ describe('FAQ page', () => {
     at('/faq')
     expect(document.querySelectorAll('.faq-tape details')).toHaveLength(FAQ.length)
     await userEvent.type(screen.getByRole('searchbox', { name: /search the questions/i }), 'disk space')
-    expect(screen.getByText('How much disk space does it use?')).toBeInTheDocument()
-    expect(screen.queryByText('How do I uninstall it?')).toBeNull()
+    const shown = [...document.querySelectorAll('.faq-tape summary')].map(s => s.textContent)
+    expect(shown.some(q => q?.includes('How much disk space does it use?'))).toBe(true)
+    expect(shown.some(q => q?.includes('How do I uninstall it?'))).toBe(false)
+  })
+
+  it('opens already searched from a shared link, with the matching words highlighted', () => {
+    at('/faq?q=uninstall')
+    expect(screen.getByRole('searchbox', { name: /search the questions/i })).toHaveValue('uninstall')
+    expect(document.querySelectorAll('.faq-tape details')).toHaveLength(1)
+    expect([...document.querySelectorAll('.faq-tape mark')].map(m => m.textContent?.toLowerCase())).toContain('uninstall')
   })
 })
 

@@ -118,7 +118,7 @@ export function Home() {
   const hero = useTapeSpeed<HTMLElement>()
   return (
     <div className="landing" ref={root}>
-      <section className="hero hero-x" ref={hero}>
+      <section className="hero hero-x" ref={hero} data-chapter="Start">
         <TapeNoise />
         <PlayheadCursor area={hero} />
         <div className="hero-copy">
@@ -157,7 +157,7 @@ export function Home() {
 
       <Numbers />
 
-      <section className="band privacy-x">
+      <section className="band privacy-x" data-chapter="Privacy">
         <div className="wrap privacy-x-grid">
           <div className="reveal">
             <p className="chapter mono"><span className="rec-dot" aria-hidden="true" /> THE PRIVACY GUARD</p>
@@ -185,7 +185,7 @@ export function Home() {
 
       <Quotes />
 
-      <section className="band">
+      <section className="band" data-chapter="Chapters">
         <div className="wrap reveal">
           <h2>Pick a chapter</h2>
           <div className="chapters">
@@ -204,7 +204,7 @@ export function Home() {
         </div>
       </section>
 
-      <section className="band final final-x">
+      <section className="band final final-x" data-chapter="Get it">
         <div className="wrap final-inner reveal">
           <Reels size={60} speed={2} />
           <h2 className="final-big glitch" data-text="Stop losing what you've already seen.">Stop losing what you've already seen.</h2>

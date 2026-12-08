@@ -24,7 +24,7 @@ html.slp main::after {
   content: 'SLP'; position: fixed; top: 84px; left: max(20px, calc((100% - 1180px) / 2)); z-index: 40;
   font: 700 18px var(--mono); letter-spacing: 0.2em; color: var(--ink); opacity: 0.75; pointer-events: none;
 }
-.footer-psst { font-size: 11px; letter-spacing: 0.12em; color: var(--faint); opacity: 0.6; }
+.footer-psst { font-size: 11px; letter-spacing: 0.12em; color: var(--faint); }
 .footer-psst kbd { font-size: 10px; }
 
 /* the playhead cursor on the hero */
@@ -43,11 +43,11 @@ html.slp main::after {
 
 /* numbers */
 html .numbers {
-  list-style: none; padding: 0; margin: 32px 0 28px; display: grid; gap: 1px;
+  list-style: none; padding: 0; margin: var(--s-5) 0; display: grid; gap: 1px;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
 }
-html .numbers li { display: grid; align-content: start; gap: 6px; padding: 26px 22px; background: var(--panel); position: relative; }
+html .numbers li { display: grid; align-content: start; gap: var(--s-1); padding: var(--s-4); background: var(--panel); position: relative; }
 html .numbers li::before { /* a tape-counter tick across the top */
   content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px;
   background: linear-gradient(90deg, var(--amber), transparent); transform-origin: left; transform: scaleX(0);
@@ -97,26 +97,26 @@ html .vcr-led { font-size: 11px; letter-spacing: 0.18em; color: var(--good); tex
 html .vcr.is-out .vcr-led { color: var(--faint); text-shadow: none; }
 
 /* quotes, on cassette labels */
-html .quotes { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
-html .quotes li { padding: 22px; border-radius: 10px; background: #f1ead9; color: #1b1a16; transform: rotate(var(--tilt)); box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.9); }
+html .quotes { list-style: none; padding: 0; margin: var(--s-5) 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--s-4); }
+html .quotes li { padding: var(--s-4); border-radius: 10px; background: #f1ead9; color: #1b1a16; transform: rotate(var(--tilt)); box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.9); }
 html .quotes blockquote { margin: 0 0 12px; font: 600 19px/1.4 var(--sans); }
 html .quotes .mono { font-size: 12px; color: #5c574b; }
 
 /* release card and changelog */
-html .release-card { margin: 26px 0 8px; padding: 22px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line-strong); box-shadow: 0 0 60px -30px rgba(255, 181, 71, 0.5); }
-html .release-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 16px; }
+html .release-card { margin: var(--s-4) 0 var(--s-1); padding: var(--s-4); border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line-strong); box-shadow: 0 0 60px -30px rgba(255, 181, 71, 0.5); }
+html .release-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); margin-bottom: var(--s-3); }
 html .release-tape { padding: 4px 10px; border-radius: 6px; background: var(--amber); color: #17120a; font-weight: 700; letter-spacing: 0.1em; font-size: 13px; }
 html .release-k { margin: 0 0 6px; font-size: 11px; letter-spacing: 0.14em; color: var(--faint); text-transform: uppercase; }
 html .release-code { display: flex; align-items: flex-start; gap: 10px; padding: 10px 10px 10px 14px; border-radius: 10px; background: #08090b; border: 1px solid var(--line); }
 html .release-code code { flex: 1; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; color: var(--ink); }
 html .copy-btn { flex: none; padding: 6px 10px; border-radius: 7px; cursor: pointer; font-size: 11px; letter-spacing: 0.12em; color: var(--amber); background: var(--raised); border: 1px solid var(--line-strong); }
 html .copy-btn:hover { border-color: var(--amber); }
-html .release-verify { margin: 14px 0; }
+html .release-verify { margin: var(--s-3) 0; }
 html .release-verify summary { cursor: pointer; font-weight: 700; }
 html .release-verify[open] summary { margin-bottom: 8px; }
-html .changelog { margin: 56px 0 32px; }
-html .tracks { list-style: none; padding: 0 0 0 26px; margin: 20px 0 0; border-left: 2px dashed var(--line-strong); }
-html .tracks > li { position: relative; padding: 0 0 26px; }
+html .changelog { margin: var(--s-7) 0 var(--s-5); }
+html .tracks { list-style: none; padding: 0 0 0 var(--s-4); margin: var(--s-4) 0 0; border-left: 2px dashed var(--line-strong); }
+html .tracks > li { position: relative; padding: 0 0 var(--s-4); }
 html .tracks > li::before { content: ''; position: absolute; left: -34px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--raised); border: 2px solid var(--faint); }
 html .tracks > li.next::before { background: var(--rec); border-color: var(--rec); animation: rec 1.6s ease-out infinite; }
 html .track-head { display: flex; gap: 14px; align-items: baseline; margin: 0 0 6px; }
@@ -127,7 +127,7 @@ html .tracks ul li { margin: 3px 0; }
 
 /* FAQ page */
 html .faq-search {
-  display: flex; align-items: center; gap: 10px; margin: 18px 0 6px; padding: 0 14px; border-radius: 12px;
+  display: flex; align-items: center; gap: var(--s-2); margin: var(--s-3) 0 var(--s-1); padding: 0 var(--s-3); border-radius: 12px;
   background: var(--panel); border: 1px solid var(--line-strong); color: var(--amber);
 }
 html .faq-search:focus-within { border-color: var(--amber); box-shadow: 0 0 0 4px var(--amber-soft); }
@@ -141,14 +141,14 @@ html .faq-tape details:target { background: linear-gradient(90deg, var(--amber-s
 /* Try it */
 html .try-page { width: min(1100px, 100% - 40px); }
 html .try-drop {
-  margin: 26px 0 18px; padding: 22px; border-radius: var(--radius); border: 2px dashed var(--line-strong);
+  margin: var(--s-4) 0 var(--s-3); padding: var(--s-4); border-radius: var(--radius); border: 2px dashed var(--line-strong);
   background: repeating-linear-gradient(-45deg, transparent 0 14px, rgba(255, 255, 255, 0.012) 14px 28px);
   transition: border-color 0.2s, background-color 0.2s;
 }
 html .try-drop.over { border-color: var(--amber); background-color: var(--amber-soft); }
 html .try-drop .cta { justify-content: flex-start; margin-top: 0; }
 html .try-drop p { margin: 4px 0 0; }
-html .try-stage { position: relative; margin: 8px 0 22px; }
+html .try-stage { position: relative; margin: var(--s-1) 0 var(--s-4); }
 html .try-stage.on { animation: power-on 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 html .try-osd {
   position: absolute; z-index: 3; left: 16px; right: 16px; top: 16px; display: grid; gap: 8px;
@@ -163,7 +163,7 @@ html .try-wipe {
 }
 html .try-wipe canvas { display: block; width: 100%; height: auto; }
 html .try-after { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--cut)); }
-html .try-wipe::after { /* scanlines while it reads */
+html .try-wipe.reading::after { /* scanlines only while it reads, so the result stays crisp */
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: repeating-linear-gradient(0deg, rgba(0, 0, 0, calc(0.12 * var(--vhs-k))) 0 1px, transparent 1px 3px);
 }
@@ -183,7 +183,7 @@ html .try-tag {
 }
 html .try-tag.left { left: 12px; }
 html .try-tag.right { right: 12px; color: var(--amber); }
-html .try-result { margin-top: 16px; }
+html .try-result { margin-top: var(--s-3); }
 html .try-found { margin: 0 0 8px; font-size: 20px; font-weight: 800; }
 html .try-chips { list-style: none; padding: 0; margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 8px; }
 html .try-chips li { padding: 6px 12px; border-radius: 999px; background: #000; color: var(--ink); border: 1px solid var(--line-strong); font-size: 13px; animation: deal-in 0.4s both; }
@@ -200,6 +200,44 @@ html .try-note { margin-top: 10px; }
 @media (max-width: 600px) {
   html .sound-btn { left: 10px; bottom: 62px; width: 40px; height: 40px; }
   html .numbers { grid-template-columns: 1fr 1fr; }
-  html .numbers li { padding: 18px 14px; }
+  html .numbers li { padding: var(--s-3); }
   .osd-toast { top: 70px; }
 }
+
+/* Try it: the right hint for the device, and outlines of what was hidden */
+.hint-touch { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .hint-pointer { display: none; }
+  .hint-touch { display: inline; }
+}
+html .try-marks { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+html .try-mark {
+  position: absolute; border: 2px solid var(--amber); border-radius: 4px;
+  box-shadow: 0 0 0 9999px rgba(6, 7, 9, 0.35), 0 0 18px rgba(255, 181, 71, 0.6);
+}
+html .try-mark + .try-mark { box-shadow: 0 0 18px rgba(255, 181, 71, 0.6); }   /* dim the picture once, not per box */
+html .try-mark span {
+  position: absolute; left: -2px; bottom: 100%; margin-bottom: 4px; padding: 2px 6px; border-radius: 4px; white-space: nowrap;
+  font-size: 11px; font-weight: 700; line-height: 1.3; letter-spacing: 0.06em; color: #17120a; background: var(--amber);
+}
+html .try-result .btn { margin: 4px 0 10px; }
+
+/* chapter marks on the tape deck's track */
+html .scroll-deck .mark {
+  position: absolute; top: 50%; width: 16px; height: 22px; margin: -11px 0 0 -8px; padding: 0; border: 0; cursor: pointer;
+  background: linear-gradient(var(--amber), var(--amber)) center / 2px 12px no-repeat; opacity: 0.7;
+}
+html .scroll-deck .mark:hover, html .scroll-deck .mark:focus-visible { opacity: 1; background-size: 3px 18px; }
+
+/* phones: the tracking knob and the sound button sit inside the menu, not on top of the page */
+html .menu-controls { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 12px 14px 4px; border-top: 1px solid var(--line); }
+html .menu-controls .knob, html .menu-controls .sound-btn { position: static; box-shadow: none; }
+html .menu-controls .knob-text { display: grid; }
+
+/* FAQ search matches */
+html .faq-tape mark { background: var(--amber-soft); color: var(--amber); border-radius: 3px; padding: 0 2px; }
+
+/* knob at Off: nothing blinks, flickers or deals in */
+[data-vhs='0'] .osd-toast span, [data-vhs='0'] .try-osd span:first-child, [data-vhs='0'] .try-chips li { animation: none; }
+html .try-wipe.outlined .try-tag { display: none; }
+@media (max-width: 600px) { html .try-mark span { font-size: 9.5px; padding: 1px 4px; margin-bottom: 2px; } }
